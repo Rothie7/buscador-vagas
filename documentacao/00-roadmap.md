@@ -11,11 +11,11 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 
 ## RETOMAR AQUI (29/11/2026)
 
-- **Onda 0 fechada** (documentação v1.0, aprovada pelo Renan em 29/11).
-- **Onda 1 fechada** (29/11): repositório público https://github.com/Rothie7/buscador-vagas; segredo `DATABASE_URL` gravado; `coletar` rodado à mão com a fonte de teste (execução 46318413795): linha `ok`, `jobs_new = 3`, 3 linhas em `raw_jobs`; linhas da fonte de teste apagadas. `testes` verde no GitHub. Suíte local: 87 verdes.
-- **Mudanças de documento na onda:** DOC-05 v1.1 (CQ-05-10); SP-01 v1.1 (vaga M neutra); DOC-06 v1.1 (exemplos de CQ-06-05 descritos; sabotagem com 10 dígitos).
-- **Próximo: onda 2** (Gupy e Adzuna gravam vagas normalizadas e deduplicadas). T2.1 (redescobrir o endpoint da Gupy, EA-01) e T2.4 (normalização) não dependem de ninguém; T2.3 precisa da chave da Adzuna; `regioes-rj.yaml` precisa da EA-04.
-- **Depende do Renan:** chave da Adzuna; EA-04 (regiões) e EA-05 (catálogo) com a usuária; demais pendências em DOC-09.
+- **Ondas 0 e 1 fechadas** (documentação v1.0 aprovada; primeira rodada no Actions gravou no Supabase).
+- **Onda 2 em curso:** T2.1 (Gupy redescoberta, EF-09; exemplos em `collector/tests/exemplos/gupy/`), T2.2 (`collector/sources/gupy.py`) e T2.4 (`collector/normalize/`, R1 a R8; dicionário fixo em `collector/tests/dados/`; as 7 sabotagens de SP-03 §6 vermelhas) prontas. Suíte: 167 verdes.
+- **Adzuna fora** (AD-26: sem plano gratuito). Jooble no lugar, mas a chave recebida é do índice internacional (EA-02); chave em `.env` e no segredo `JOOBLE_KEY`.
+- **Próximo:** T2.5 (SP-04: deduplicação e gravação em `jobs`; `collector/normalize/run.py` para o passo `normalizar`); depois ligar a Gupy em `buscas.yaml` e a primeira rodada real (aceite da onda 2).
+- **Depende do Renan:** EA-02 (e-mail à Jooble); EA-15 (banco de talentos); EA-04 e EA-05 com a usuária.
 
 ## Princípios
 
@@ -25,21 +25,21 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 
 | Id | Rege | Deriva de | Versão | Estado |
 |---|---|---|---|---|
-| DOC-01 | Escopo e jornada | desenho inicial, decisões de 27 e 28/11 | 1.0 | aprovado |
+| DOC-01 | Escopo e jornada | desenho inicial, decisões de 27 e 28/11 | 1.1 | aprovado |
 | DOC-02 | Glossário | DOC-01 | 1.0 | aprovado |
 | DOC-03 | Dicionário de dados e arquivos de configuração | DOC-01, DOC-02 | 1.0 | aprovado |
-| DOC-04 | Arquitetura e decisões (AD-01 a AD-25) | DOC-01 | 1.0 | aprovado |
+| DOC-04 | Arquitetura e decisões (AD-01 a AD-26) | DOC-01 | 1.1 | aprovado |
 | DOC-05 | Modelo de dados físico (DDL) | DOC-03 | 1.1 | aprovado |
 | DOC-06 | Segurança e acesso | DOC-04 | 1.1 | aprovado |
-| DOC-07 | Infraestrutura, configuração e operação | DOC-04, SP-01 | 1.0 | aprovado |
-| DOC-08 | Plano de entrega e aceite, com a matriz | todos | 1.0 | aprovado |
+| DOC-07 | Infraestrutura, configuração e operação | DOC-04, SP-01 | 1.1 | aprovado |
+| DOC-08 | Plano de entrega e aceite, com a matriz | todos | 1.1 | aprovado |
 | DOC-09 | Pendências | todos | 0.3 | viva |
-| SP-01 | Coleta: contrato, passagem da fonte, cliente HTTP | DOC-03, DOC-04 | 1.1 | aprovado |
-| SP-02 | Fontes e campos extraídos | SP-01 | 1.0 | aprovado |
-| SP-03 | Normalização | DOC-03 | 1.0 | aprovado |
+| SP-01 | Coleta: contrato, passagem da fonte, cliente HTTP | DOC-03, DOC-04 | 1.2 | aprovado |
+| SP-02 | Fontes e campos extraídos | SP-01 | 1.2 | aprovado |
+| SP-03 | Normalização | DOC-03 | 1.1 | aprovado |
 | SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.0 | aprovado |
 | SP-05 | Interface do site | DOC-03, DOC-06 | 1.0 | aprovado |
-| arquitetura.html | O artefato central: | todos | 8 | publicado |
+| arquitetura.html | O artefato central: | todos | 9 | publicado |
 
 Histórico em `historico/`: o desenho inicial, a cópia que estava no Desktop e os resumos das três revisões técnicas.
 

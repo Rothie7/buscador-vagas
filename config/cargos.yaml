@@ -1,0 +1,17 @@
+# Cargos canônicos (SP-03 R2) e a área de cada um (R1 regra 1).
+# PROPOSTA INICIAL a partir dos exemplos do Renan; a revisar com a usuária (EA-05).
+# Cargo fora daqui vira «Outro», e a área sai das palavras-chave, da fonte ou da busca.
+cargos:
+  - {canonico: assistente administrativo, area: Administrativo, sinonimos: [assistente administrativo, assistente administrativa]}
+  - {canonico: auxiliar administrativo, area: Administrativo, sinonimos: [auxiliar administrativo, auxiliar administrativa]}
+  - {canonico: recepcionista, area: Administrativo, sinonimos: [recepcionista]}
+  - {canonico: analista de marketing, area: Marketing e comunicação, sinonimos: [analista de marketing]}
+  - {canonico: assistente de marketing, area: Marketing e comunicação, sinonimos: [assistente de marketing]}
+  - {canonico: analista de social media, area: Marketing e comunicação, sinonimos: [analista de social media, social media]}
+  - {canonico: vendedor, area: Comercial e vendas, sinonimos: [vendedor, vendedora, vendedor externo, vendedor interno]}
+  - {canonico: atendente, area: Atendimento, sinonimos: [atendente, atendente de loja]}
+  - {canonico: operador de caixa, area: Atendimento, sinonimos: [operador de caixa, operadora de caixa]}
+  - {canonico: assistente financeiro, area: Financeiro e contábil, sinonimos: [assistente financeiro, assistente financeira]}
+  - {canonico: analista de recursos humanos, area: Recursos humanos, sinonimos: [analista de recursos humanos, analista de rh]}
+  - {canonico: motorista, area: Transporte, sinonimos: [motorista]}
+  - {canonico: estoquista, area: Logística, sinonimos: [estoquista]}

@@ -1,0 +1,6 @@
+# Dicionário fixo de teste (SP-03 CQ-SP03-09).
+modalidade:
+  gupy: {on-site: presencial, hybrid: hibrido, remote: remoto}
+contrato:
+  gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo, vacancy_type_talent_pool: nao_informado}
+  adzuna: {permanent: clt}

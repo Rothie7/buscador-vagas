@@ -1,10 +1,10 @@
 # DOC-07 - Infraestrutura, configuração e operação
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: ambientes, agendamento, chaves de configuração e o que fazer quando algo falha.
 Consumidores: o Renan, que opera; quem escreve os workflows.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `coletar` com um job por fonte e o job `normalizar` depois (AD-21, proposta); chaves `parar_por_conhecidas` e `escopos`; mudança de dicionário vale para todas as vagas só com o reprocessamento. v0.3 (2026-11-28, Renan): AD-21 recusada; `coletar` com um job e dois passos, `fontes` e `normalizar`; falha da classificação na tabela de operação; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `coletar` com um job por fonte e o job `normalizar` depois (AD-21, proposta); chaves `parar_por_conhecidas` e `escopos`; mudança de dicionário vale para todas as vagas só com o reprocessamento. v0.3 (2026-11-28, Renan): AD-21 recusada; `coletar` com um job e dois passos, `fontes` e `normalizar`; falha da classificação na tabela de operação; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): chaves sem a Adzuna; Jooble com 1 página e só `rj` (AD-26).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-04; SP-01; SP-03 §2; documentação do GitHub Actions e do Supabase.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -38,10 +38,10 @@ Um banco só; não há homologação (projeto pessoal, sem dado de terceiro alé
 | `areas` | o catálogo [EM ABERTO: EA-05] | os termos de busca, por área |
 | `fontes.<f>.ligada` | `false` | a fonte roda ou não |
 | `fontes.<f>.intervalo_s` | 1.0 | SP-01 H1 |
-| `fontes.<f>.a_cada_dias` | 1; Adzuna 2 | SP-01 CQ-SP01-09 |
-| `fontes.<f>.max_paginas` | 5; Adzuna 1 | SP-01 CQ-SP01-02 |
+| `fontes.<f>.a_cada_dias` | 1 | SP-01 CQ-SP01-09 |
+| `fontes.<f>.max_paginas` | 5; Jooble 1 (AD-26) | SP-01 CQ-SP01-02 |
 | `fontes.<f>.parar_por_conhecidas` | por fonte (SP-02 CQ-SP02-01) | SP-01 P5 |
-| `fontes.<f>.escopos` | `[rj, remoto_br]`; Adzuna `[rj]` | SP-01 CQ-SP01-03 |
+| `fontes.<f>.escopos` | `[rj, remoto_br]`; Jooble `[rj]` (AD-26) | SP-01 CQ-SP01-03 |
 | `coleta.parar_apos_conhecidas` | 20 | SP-01 P5 |
 | `coleta.timeout_s` | 30 | SP-01 H2 |
 | `coleta.retry_after_max_s` | 60 | SP-01 H4 |

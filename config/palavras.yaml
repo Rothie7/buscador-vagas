@@ -1,0 +1,7 @@
+# Mapas do valor que a fonte dá para os nossos valores (SP-03 R3 e R4).
+# Só entram valores vistos em exemplo gravado (SP-02 CQ-SP02-04).
+modalidade:
+  gupy: {on-site: presencial, hybrid: hibrido, remote: remoto}
+contrato:
+  # vacancy_type_talent_pool é banco de talentos: entra com contrato não informado até a EA-15
+  gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo, vacancy_type_talent_pool: nao_informado}

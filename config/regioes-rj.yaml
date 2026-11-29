@@ -1,0 +1,99 @@
+# Gerado da API do IBGE (servicodados.ibge.gov.br/api/v1/localidades) em 2026-11-29. Não editar à mão.
+# [EM ABERTO: EA-04] A divisão do estado em regiões espera o Renan e a usuária. Até lá, os 92
+# municípios ficam numa região só, «Não identificada» (DOC-08 §6): a cidade é reconhecida com a
+# grafia do IBGE, e basta dividir esta lista quando a EA-04 fechar.
+regioes:
+- nome: Não identificada
+  municipios:
+  - Angra dos Reis
+  - Aperibé
+  - Araruama
+  - Areal
+  - Armação dos Búzios
+  - Arraial do Cabo
+  - Barra Mansa
+  - Barra do Piraí
+  - Belford Roxo
+  - Bom Jardim
+  - Bom Jesus do Itabapoana
+  - Cabo Frio
+  - Cachoeiras de Macacu
+  - Cambuci
+  - Campos dos Goytacazes
+  - Cantagalo
+  - Carapebus
+  - Cardoso Moreira
+  - Carmo
+  - Casimiro de Abreu
+  - Comendador Levy Gasparian
+  - Conceição de Macabu
+  - Cordeiro
+  - Duas Barras
+  - Duque de Caxias
+  - Engenheiro Paulo de Frontin
+  - Guapimirim
+  - Iguaba Grande
+  - Itaboraí
+  - Itaguaí
+  - Italva
+  - Itaocara
+  - Itaperuna
+  - Itatiaia
+  - Japeri
+  - Laje do Muriaé
+  - Macaé
+  - Macuco
+  - Magé
+  - Mangaratiba
+  - Maricá
+  - Mendes
+  - Mesquita
+  - Miguel Pereira
+  - Miracema
+  - Natividade
+  - Nilópolis
+  - Niterói
+  - Nova Friburgo
+  - Nova Iguaçu
+  - Paracambi
+  - Paraty
+  - Paraíba do Sul
+  - Paty do Alferes
+  - Petrópolis
+  - Pinheiral
+  - Piraí
+  - Porciúncula
+  - Porto Real
+  - Quatis
+  - Queimados
+  - Quissamã
+  - Resende
+  - Rio Bonito
+  - Rio Claro
+  - Rio das Flores
+  - Rio das Ostras
+  - Rio de Janeiro
+  - Santa Maria Madalena
+  - Santo Antônio de Pádua
+  - Sapucaia
+  - Saquarema
+  - Seropédica
+  - Silva Jardim
+  - Sumidouro
+  - São Fidélis
+  - São Francisco de Itabapoana
+  - São Gonçalo
+  - São José de Ubá
+  - São José do Vale do Rio Preto
+  - São João da Barra
+  - São João de Meriti
+  - São Pedro da Aldeia
+  - São Sebastião do Alto
+  - Tanguá
+  - Teresópolis
+  - Trajano de Moraes
+  - Três Rios
+  - Valença
+  - Varre-Sai
+  - Vassouras
+  - Volta Redonda

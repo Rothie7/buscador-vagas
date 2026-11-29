@@ -30,9 +30,10 @@ def write(tmp_path, text):
 def test_config_real_carrega_e_toda_fonte_declara_parar_por_conhecidas():
     cfg = load_search_config()
     assert cfg.terms
-    assert list(cfg.sources) == ["gupy", "adzuna", "jooble", "indeed", "catho", "infojobs", "solides", "linkedin"]
-    adz = cfg.sources["adzuna"]
-    assert (adz.every_days, adz.max_pages, adz.scopes) == (2, 1, ("rj",))  # AD-07, AD-24
+    assert list(cfg.sources) == ["gupy", "jooble", "indeed", "catho", "infojobs", "solides", "linkedin"]
+    joo = cfg.sources["jooble"]
+    assert (joo.every_days, joo.max_pages, joo.scopes) == (1, 1, ("rj",))  # AD-26: cabe em 100 pedidos por dia
+    assert cfg.sources["gupy"].stop_on_known is True                       # ordena por data (EF-09)
 
 
 def test_p1_termo_repetido_fica_na_primeira_area(tmp_path):

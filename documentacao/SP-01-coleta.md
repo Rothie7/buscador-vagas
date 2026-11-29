@@ -1,10 +1,10 @@
 # SP-01 - Coleta: contrato, passagem da fonte e cliente HTTP
 Projeto: buscador-vagas
-Versão: 1.1 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: especificar a passagem de cada fonte, o contrato que toda fonte cumpre e o cliente HTTP, de modo que o código e os testes saiam daqui sem pergunta.
 Consumidores: quem codifica `collector/run.py`, `models.py`, `http.py`, `config.py`, `store.py`; quem escreve os testes deles; SP-02.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, com os defeitos D1 a D9 da revisão técnica 1. v0.2 (2026-11-28, Renan): uma passagem por fonte em job próprio; escopo da busca no contrato; conhecida medida contra o início da passagem; nova só na inserção; `a_cada_dias` sem pular depois de rodada manual; `parar_por_conhecidas` por fonte; qualquer 5xx se repete. v0.3 (2026-11-28, Renan): AD-21 recusada; as fontes rodam em sequência num processo só, cada passagem isolada (CQ-SP01-15), e `--fonte` fica para a rodada à mão; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.1): §4.2 diz o que a vaga M faz com a contagem (neutra), lacuna achada ao escrever o teste; 7º exemplo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, com os defeitos D1 a D9 da revisão técnica 1. v0.2 (2026-11-28, Renan): uma passagem por fonte em job próprio; escopo da busca no contrato; conhecida medida contra o início da passagem; nova só na inserção; `a_cada_dias` sem pular depois de rodada manual; `parar_por_conhecidas` por fonte; qualquer 5xx se repete. v0.3 (2026-11-28, Renan): AD-21 recusada; as fontes rodam em sequência num processo só, cada passagem isolada (CQ-SP01-15), e `--fonte` fica para a rodada à mão; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.1): §4.2 diz o que a vaga M faz com a contagem (neutra), lacuna achada ao escrever o teste; 7º exemplo. v1.2 (2026-11-29, na T2.4): padrões de configuração sem a Adzuna (AD-26).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01; DOC-03; DOC-04 (AD-06, AD-07, AD-17, AD-18); `historico/revisao-tecnica-1-codigo-2026-11-27.md`; `historico/revisao-tecnica-2-documentacao-2026-11-28.md`, itens 3, 4 e 8.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -32,10 +32,10 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`
 | Chave | Padrão | Unidade |
 |---|---|---|
 | `fontes.<f>.intervalo_s` | 1.0 | segundos |
-| `fontes.<f>.a_cada_dias` | 1; Adzuna 2 [EM ABERTO: EA-02] | dias |
-| `fontes.<f>.max_paginas` | 5; Adzuna 1 | páginas por busca |
+| `fontes.<f>.a_cada_dias` | 1 | dias |
+| `fontes.<f>.max_paginas` | 5; Jooble 1 (AD-26) | páginas por busca |
 | `fontes.<f>.parar_por_conhecidas` | `true` para fonte que ordena por data; `false` para as outras (SP-02 §3) | sim ou não |
-| `fontes.<f>.escopos` | `[rj, remoto_br]`; Adzuna `[rj]` até a EA-12 | lista |
+| `fontes.<f>.escopos` | `[rj, remoto_br]`; Jooble `[rj]` (AD-26) | lista |
 | `coleta.parar_apos_conhecidas` | 20 | vagas seguidas |
 | `coleta.timeout_s` | 30 | segundos |
 | `coleta.retry_after_max_s` | 60 | segundos |
@@ -180,7 +180,7 @@ Rodada às 06:17 de 30/11.
 
 ## 9. Pendências
 
-EA-02, EA-05, EA-12 (DOC-09).
+EA-05 (DOC-09).
 
 ## 10. Índice das cláusulas
 

@@ -1,10 +1,10 @@
 # DOC-08 - Plano de entrega e aceite
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: a ordem de entrega por dependência, o critério de saída de cada onda e a matriz cláusula, onda e teste.
 Consumidores: o Renan, que aceita cada onda; quem pega a próxima task.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, no lugar das 7 etapas do desenho inicial. v0.2 (2026-11-28, Renan): toda cláusula com task; critério de saída nas ondas 0 e 5; aceite citando cláusulas; fonte de teste da onda 1 definida; CQ-04-01 na onda 3. v0.3 (2026-11-28, Renan): cláusulas novas da revisão técnica 3 nas tasks e na matriz (CQ-05-08, 09; CQ-06-05; CQ-SP01-15; CQ-SP02-07; CQ-SP04-07; CQ-SP05-13). v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, no lugar das 7 etapas do desenho inicial. v0.2 (2026-11-28, Renan): toda cláusula com task; critério de saída nas ondas 0 e 5; aceite citando cláusulas; fonte de teste da onda 1 definida; CQ-04-01 na onda 3. v0.3 (2026-11-28, Renan): cláusulas novas da revisão técnica 3 nas tasks e na matriz (CQ-05-08, 09; CQ-06-05; CQ-SP01-15; CQ-SP02-07; CQ-SP04-07; CQ-SP05-13). v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): onda 2 com Gupy e Jooble (AD-26); risco da EA-02 no lugar do da EA-01.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Plano de implementação); DOC-01; SP-01 a SP-05; revisão técnica 2, item 11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -22,7 +22,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`
 |---|---|---|
 | 0 | Documentação e specs aprovadas pelo Renan | nada |
 | 1 | Uma rodada manual no Actions, com a fonte de teste, grava `raw_jobs` e `collector_runs` no Supabase real | onda 0; Supabase |
-| 2 | Gupy e Adzuna gravam vagas normalizadas e deduplicadas em `jobs` | onda 1; EA-01; EA-04; chave da Adzuna |
+| 2 | Gupy e Jooble gravam vagas normalizadas e deduplicadas em `jobs` (AD-26) | onda 1; EA-04; EA-02 (Jooble no Brasil) |
 | 3 | A usuária entra pelo link mágico e filtra as vagas; o Renan vê a saúde | onda 2; EA-03 |
 | 4 | Jooble, Indeed, Catho, InfoJobs, Sólides e LinkedIn | onda 3; EA-13; EA-14 |
 | 5 | Retenção automática | onda 4; EA-09 |
@@ -40,7 +40,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`
 | T1.4 | 1 | Teste de arquitetura: imports entre `collector/` e `web/`, entre fontes, e de SDK de IA | CQ-04-02, CQ-04-03; CQ-01-01 | o teste falha com um import proibido de propósito | T1.1 |
 | T2.1 | 2 | Redescobrir o endpoint da Gupy e gravar exemplo anonimizado | CQ-SP02-03 a 05 | EA-01 fechada | T1.3 |
 | T2.2 | 2 | Coletor e `extract` da Gupy | CQ-SP02-01 a 07 | teste com o exemplo gravado verde | T2.1 |
-| T2.3 | 2 | Coletor e `extract` da Adzuna | CQ-SP02-01 a 07 | idem | T1.3; chave |
+| T2.3 | 2 | Coletor e `extract` da Jooble | CQ-SP02-01 a 07 | idem | T1.3; chave |
 | T2.4 | 2 | Normalização R1 a R8, descartes, dicionário de teste, arquivos de `config/` | CQ-SP03-01 a 09; CQ-01-02 | tabelas de SP-03 em teste e verdes; sabotagens de SP-03 §6 vermelhas | T1.1; EA-04 para `regioes-rj.yaml` |
 | T2.5 | 2 | Gravação da vaga e deduplicação | CQ-SP04-01 a 07; CQ-01-04 | tabela de SP-04 §5 em teste verde; sabotagens de SP-04 §7 vermelhas | T2.4 |
 | T3.1 | 3 | Next.js, login e `middleware.ts` | CQ-06-02 a 04; CQ-SP05-01, 02, 10; CQ-04-01 | os dois e-mails entram; um terceiro não vê dado; o site não tem nenhum `insert`, `update` ou `delete` | T2.5; EA-03 |
@@ -57,7 +57,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 |---|---|---|---|
 | 0 | O Renan aprova o conjunto; nenhum achado de coerência aberto no último parecer de revisão | todas | aceite humano: o Renan, uma leitura |
 | 1 | `coletar` rodado à mão com a fonte de teste: linha `ok` da fonte `teste` com `jobs_new = 3` em `collector_runs`, e 3 linhas em `raw_jobs` | CQ-SP01-06, CQ-SP01-14, CQ-07-01 | execução |
-| 2 | Uma rodada real com Gupy e Adzuna grava vagas em `jobs`, e `select count(*) from jobs where work_mode <> 'remoto' and state is distinct from 'RJ' and region <> 'Não identificada'` dá 0 | CQ-SP03-07, CQ-SP04-05 | execução |
+| 2 | Uma rodada real com Gupy e Jooble grava vagas em `jobs`, e `select count(*) from jobs where work_mode <> 'remoto' and state is distinct from 'RJ' and region <> 'Não identificada'` dá 0 | CQ-SP03-07, CQ-SP04-05 | execução |
 | 3 | A usuária, no celular dela, entra pelo link e acha vagas da Baixada e remotas de Marketing dos últimos 7 dias | CQ-SP05-03, 04, 08 | aceite humano: a usuária, uma sessão, o Renan observa |
 | 4 | Cada fonte nova com passagem `ok` em 3 rodadas seguidas | CQ-SP01-06 | execução |
 | 5 | Numa rodada de teste, uma vaga bruta com `last_seen_at` de 91 dias é apagada e uma de 89 dias fica | CQ-05-07 | execução |
@@ -90,7 +90,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 
 | Risco | Efeito | Saída |
 |---|---|---|
-| EA-01 (endpoint da Gupy) sem solução | onda 2 só com a Adzuna | adiantar a Jooble para a onda 2 |
+| EA-02 (Jooble sem acesso ao Brasil) sem solução | onda 2 só com a Gupy | aceitar a onda 2 só com a Gupy e trazer outra fonte da onda 4 |
 | EA-03 (SMTP) sem provedor | onda 3 sem login da usuária | o Renan testa sozinho, como membro do time, até fechar |
 | EA-04 (regiões) sem resposta | R7 sem região | toda vaga do RJ fica `Não identificada` até fechar |
 

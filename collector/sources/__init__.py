@@ -7,9 +7,10 @@ depois acrescente a fábrica dela em FACTORIES.
 from __future__ import annotations
 
 from collector.run import Factory
-from collector.sources import teste
+from collector.sources import gupy, teste
 
 # nome da fonte -> função que recebe a config da fonte e a da coleta e devolve o coletor
 FACTORIES: dict[str, Factory] = {
+    "gupy": gupy.factory,
     "teste": teste.factory,   # só roda com --fonte-de-teste (DOC-08 §2)
 }

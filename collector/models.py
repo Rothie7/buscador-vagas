@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
 from typing import Any, Iterator, Protocol
 
 SCOPES = ("rj", "remoto_br")
@@ -27,6 +29,31 @@ class RawJob:
     payload: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class Extracted:
+    """O que o extract de cada fonte lê do payload para a normalização (SP-02 §4)."""
+
+    title: str | None
+    company: str | None
+    city: str | None
+    state_name: str | None
+    state_uf: str | None
+    location_text: str | None
+    work_mode_hint: str | None
+    contract_hint: str | None
+    salary_min_num: Decimal | None
+    salary_max_num: Decimal | None
+    salary_period_hint: str | None
+    salary_is_predicted: bool
+    source_category: str | None
+    snippet: str | None
+    text_for_rules: str
+    url: str | None
+    published_at: datetime | None
+    relative_date_text: str | None
+    date_precision: str
+
+
 class Collector(Protocol):
     source: str
 
@@ -36,6 +63,6 @@ class Collector(Protocol):
         passagem consumir a última vaga da página atual."""
         ...
 
-    def extract(self, payload: dict[str, Any]) -> Any:
-        """Os campos para a normalização (SP-02 §4); entra com as fontes, na onda 2."""
+    def extract(self, payload: dict[str, Any]) -> Extracted:
+        """Os campos para a normalização (SP-02 §4), lidos só do payload."""
         ...

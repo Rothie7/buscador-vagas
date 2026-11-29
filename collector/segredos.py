@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 PATTERNS: dict[str, re.Pattern[str]] = {
     "conexão Postgres": re.compile(r"postgres(ql)?://"),
-    "JWT": re.compile(r"eyJ[A-Za-z0-9_-]{10,}"),
+    # JWT tem três partes separadas por ponto; um base64 de JSON solto (o link da Gupy) não é JWT
+    "JWT": re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     "e-mail": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}"),
     # separador obrigatório antes dos 4 últimos dígitos: sem ele, qualquer número de
     # 10 ou 11 dígitos casaria (o batch_id 12043338771 de DOC-03, por exemplo)

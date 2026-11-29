@@ -15,7 +15,7 @@ CELULAR = "(21) " + "99999-1234"
 FIXO = "21 " + "3333-4444"
 EMAIL = "contato" + "@empresa.com.br"
 CONEXAO = "postgres" + "ql://usuario:senha@host:5432/postgres"
-JWT = "ey" + "JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+JWT = "ey" + "JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"
 
 
 @pytest.mark.parametrize("texto, padrao", [
@@ -33,6 +33,7 @@ def test_cq_06_05_casa(texto, padrao):
     "R$ 1.800-2.500",
     "@pytest.mark.parametrize",
     "pessoa@exemplo.invalid",    # o marcador da anonimização (SP-02 CQ-SP02-05)
+    "https://x.gupy.io/job/eyJqb2JJZCI6MTI4NDA2NzEsInNvdXJjZSI6Imd1cHlfcG9ydGFsIn0",  # base64 de JSON, não JWT
 ])
 def test_cq_06_05_nao_casa(texto):
     assert segredos.find_in_text(texto) == []

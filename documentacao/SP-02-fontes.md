@@ -1,10 +1,10 @@
 # SP-02 - Fontes
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: especificar, por fonte, como buscar, como ler cada campo e o que se sabe e não se sabe dela.
 Consumidores: quem codifica `collector/sources/*.py` e o `extract` que alimenta SP-03.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Fontes do MVP); planilha das 18 fontes; testes de 27/11; revisão técnica 2, itens 6 e 9.
 Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -27,9 +27,9 @@ Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
 
 | Fonte | Onda | Como buscar | Escopos | Ordem | Id | Link | Data e precisão | Situação |
 |---|---|---|---|---|---|---|---|---|
-| Gupy | 2 | API pública do portal [EM ABERTO: EA-01] | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | endpoint do desenho dá 404 |
-| Adzuna | 2 | `GET api.adzuna.com/v1/api/jobs/br/search/{pagina}` com `app_id`, `app_key`, `what`, `where`, `results_per_page` | `rj`: `where=Rio de Janeiro`; `remoto_br` [EM ABERTO: EA-12] | `sort_by` a confirmar | `id` | `redirect_url` | `created`, `exata` | falta a chave [EM ABERTO: EA-02] |
-| Jooble | 4 | `POST jooble.org/api/{chave}` com `keywords`, `location` | `rj`: `location=Rio de Janeiro`; `remoto_br`: a confirmar | da fonte | `id` | `link` | `updated`, `atualizacao` | falta a chave |
+| Gupy | 2 | `GET portal.gupy.io/api/job-search/jobs` com `jobName`, `limit` (até 100; usamos 100), `offset` (EF-09) | `rj`: `state=Rio de Janeiro`; `remoto_br`: `workplaceType=remote` (`REMOTO_POR_FILTRO = True`) | `sortBy=publishedDate&sortOrder=desc` | `id` | `jobUrl` | `publishedDate`, `exata` | onda 2 |
+| Adzuna | fora | sem plano gratuito (AD-26) | | | | | | fora do projeto desde 29/11 |
+| Jooble | 2 | `POST jooble.org/api/{chave}` com `keywords`, `location`, `page`; limite de 100 pedidos por dia | `rj`: `location=Rio de Janeiro` [EM ABERTO: EA-02]; sem `remoto_br` (o limite não cabe) | da fonte | `id` | `link` | `updated`, `atualizacao` | chave do índice internacional; falta o acesso ao Brasil (EA-02) |
 | Indeed | 4 | JobSpy [EM ABERTO: EA-13] | a confirmar | por data (`hours_old`) | `id` | `job_url` | `date_posted`, `exata` | a fazer |
 | Catho | 4 | páginas `catho.com.br/vagas/{termo}/{cidade-uf}/` | `rj`: por cidade; `remoto_br`: a confirmar | da fonte | a confirmar | URL da vaga | a confirmar | a fazer |
 | InfoJobs | 4 | páginas de busca | a confirmar | da fonte | a confirmar | URL da vaga | «há N dias», `relativa` | a fazer |
@@ -38,28 +38,28 @@ Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
 
 ## 4. Campos extraídos (`Extracted`)
 
-O `extract(payload)` de cada fonte lê só o payload e devolve os campos abaixo. Campo que a fonte não tem vem `None`.
+A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)` de cada fonte lê só o payload e devolve os campos abaixo. Campo que a fonte não tem vem `None`.
 
 | Campo | Tipo | Para quê | Gupy | Adzuna |
 |---|---|---|---|---|
-| `title` | str | título | a confirmar | `title` |
-| `company` | str ou None | empresa | a confirmar | `company.display_name` |
-| `city` | str ou None | R7 | a confirmar | último item de `location.area` |
-| `state_name` | str ou None | R7, pelo `estados.yaml` | a confirmar | penúltimo item de `location.area` |
-| `state_uf` | str ou None | R7 | a confirmar | None |
-| `location_text` | str ou None | R7 | a confirmar | `location.display_name` |
-| `work_mode_hint` | str ou None | R3 | a confirmar | None |
-| `contract_hint` | str ou None | R4 | a confirmar | `contract_type` |
-| `salary_min_num`, `salary_max_num` | Decimal ou None | R6 | a confirmar | `salary_min`, `salary_max` |
-| `salary_period_hint` | str ou None | R6 | a confirmar | a confirmar no exemplo |
+| `title` | str | título | `name` | `title` |
+| `company` | str ou None | empresa | `careerPageName` | `company.display_name` |
+| `city` | str ou None | R7 | `city` (vazio vira None) | último item de `location.area` |
+| `state_name` | str ou None | R7, pelo `estados.yaml` | `state` (nome por extenso; vazio vira None) | penúltimo item de `location.area` |
+| `state_uf` | str ou None | R7 | None | None |
+| `location_text` | str ou None | R7 | `city` e `state` juntos por « / », None se os dois vazios | `location.display_name` |
+| `work_mode_hint` | str ou None | R3 | `workplaceType`: `on-site`, `hybrid`, `remote` | None |
+| `contract_hint` | str ou None | R4 | `type`: `vacancy_type_effective`, `vacancy_legal_entity`, `vacancy_type_autonomous`, `vacancy_type_talent_pool` e outros | `contract_type` |
+| `salary_min_num`, `salary_max_num` | Decimal ou None | R6 | None (a listagem não traz) | `salary_min`, `salary_max` |
+| `salary_period_hint` | str ou None | R6 | None | a confirmar no exemplo |
 | `salary_is_predicted` | bool | R6 | `False` | `salary_is_predicted == "1"` (a confirmar) |
-| `source_category` | str ou None | R1 | a confirmar | `category.label` |
-| `snippet` | str ou None | card, até 300 caracteres | a confirmar | `description` |
-| `text_for_rules` | str | R3 a R6: título e trecho juntos | título + trecho | `title` + `description` |
-| `url` | str ou None | link | a confirmar | `redirect_url` |
-| `published_at` | datetime ou None | R8 | a confirmar | `created` |
+| `source_category` | str ou None | R1 | None | `category.label` |
+| `snippet` | str ou None | card, até 300 caracteres | `description` (a listagem traz a descrição inteira) | `description` |
+| `text_for_rules` | str | R3 a R6: título e trecho juntos | `name` + `description` inteira, limpa como o trecho | `title` + `description` |
+| `url` | str ou None | link | `jobUrl` | `redirect_url` |
+| `published_at` | datetime ou None | R8 | `publishedDate` (ISO 8601 em UTC) | `created` |
 | `relative_date_text` | str ou None | R8 | None | None |
-| `date_precision` | enum | R8 | a confirmar | `exata` |
+| `date_precision` | enum | R8 | `exata` | `exata` |
 
 - **CQ-SP02-06** O `snippet` DEVE vir só do que a fonte já entrega na listagem; NÃO DEVE haver pedido a mais por vaga para obtê-lo (AD-10). Antes de medir, o texto é limpo, nesta ordem: tags HTML removidas (cada tag vira espaço), entidades decodificadas (`html.unescape`), espaços colapsados e pontas aparadas. Texto limpo com mais de 300 caracteres é cortado no último espaço até o caractere 297 e recebe «...», e assim fica com no máximo 300 (o limite do banco, DOC-05 CQ-05-06). Sem espaço até o 297, corta no 297. Texto limpo vazio vira `None`.
 - **CQ-SP02-07** Todo módulo de fonte DEVE declarar `REMOTO_POR_FILTRO`: `True` quando a busca de escopo `remoto_br` usa o filtro de remoto da própria fonte (o LinkedIn com `f_WT=2`), `False` quando usa termo de busca ou a fonte não tem esse escopo. SP-03 R3 usa essa declaração (AD-25).
@@ -72,7 +72,7 @@ O `extract(payload)` de cada fonte lê só o payload e devolve os campos abaixo.
 
 ## 5. Pendências
 
-EA-01, EA-02, EA-12, EA-13, EA-14 (DOC-09).
+EA-02, EA-12, EA-13, EA-14, EA-15 (DOC-09).
 
 ## 6. Índice das cláusulas
 

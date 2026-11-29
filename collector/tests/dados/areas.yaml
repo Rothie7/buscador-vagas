@@ -1,0 +1,21 @@
+# Dicionário fixo de teste (SP-03 CQ-SP03-09): os testes leem este, nunca o de config/.
+areas:
+  - {nome: Tecnologia, palavras_chave: [desenvolvedor], categorias_fonte: [IT Jobs]}
+  - {nome: Logística, palavras_chave: [estoquista], categorias_fonte: [Logistics & Warehouse Jobs]}
+  - {nome: Transporte, palavras_chave: [motorista], categorias_fonte: []}
+  - {nome: Serviços gerais, palavras_chave: [limpeza], categorias_fonte: []}
+  - {nome: Educação, palavras_chave: [professor], categorias_fonte: []}
+  - {nome: Saúde, palavras_chave: [enfermeiro], categorias_fonte: []}
+  - {nome: Administrativo, palavras_chave: [administrativo], categorias_fonte: []}
+  - {nome: Financeiro e contábil, palavras_chave: [financeiro], categorias_fonte: []}
+  - {nome: Comercial e vendas, palavras_chave: [vendas, vendedor], categorias_fonte: []}
+  - {nome: Atendimento, palavras_chave: [atendente], categorias_fonte: []}
+  - {nome: Marketing e comunicação, palavras_chave: [marketing, social media], categorias_fonte: []}
+  - {nome: Recursos humanos, palavras_chave: [rh], categorias_fonte: []}
+  - {nome: Engenharia, palavras_chave: [engenheiro], categorias_fonte: []}
+  - {nome: Indústria e produção, palavras_chave: [operador de producao], categorias_fonte: []}
+  - {nome: Construção civil, palavras_chave: [pedreiro], categorias_fonte: []}
+  - {nome: Alimentação e hotelaria, palavras_chave: [cozinheiro], categorias_fonte: []}
+  - {nome: Varejo, palavras_chave: [repositor], categorias_fonte: []}
+  - {nome: Jurídico, palavras_chave: [advogado], categorias_fonte: []}
+  - {nome: Outras, palavras_chave: [], categorias_fonte: []}

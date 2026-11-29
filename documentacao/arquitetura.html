@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 8</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 9</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
@@ -155,24 +155,25 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11: a primeira rodada no GitHub Actions, com a fonte de teste, gravou 3 vagas no Supabase. 87 testes verdes.</p>
+      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2 em curso: Gupy redescoberta e coletada (T2.1, T2.2) e normalização R1 a R8 pronta (T2.4), com 167 testes verdes. A Adzuna saiu (sem plano gratuito); a Jooble entra no lugar, mas a chave recebida é do índice internacional (EA-02).</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
       <ol>
         <li>Responder as perguntas abertas que são dele.</li>
-        <li>Criar a chave da Adzuna (developer.adzuna.com).</li>
+        <li>Responder ao e-mail da Jooble pedindo acesso às vagas do Brasil (EA-02).</li>
+        <li>Decidir se vaga de banco de talentos da Gupy entra na lista (EA-15).</li>
       </ol>
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Onda 2: redescobrir o endpoint da Gupy (EA-01) e escrever a normalização; a Adzuna entra quando a chave existir.</p>
+      <p>T2.5: deduplicação e gravação em <code>jobs</code> (SP-04), e o passo <code>normalizar</code> do workflow. Depois, ligar a Gupy e fazer a primeira rodada real.</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
-    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Adzuna gravam vagas normalizadas e deduplicadas</span><span class="pill todo">a fazer</span><span class="d">O endpoint da Gupy do desenho inicial responde 404 (EA-01).</span></div>
+    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill wait">em curso</span><span class="d">Gupy e normalização prontas; falta a deduplicação (T2.5). Jooble espera o acesso ao Brasil (EA-02).</span></div>
     <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
     <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
@@ -182,6 +183,15 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 9 (29/11): Gupy e normalização</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Gupy redescoberta: a busca do portal (<code>portal.gupy.io/api/job-search/jobs</code>) aceita filtro de estado, de remoto e ordem por data, e já traz a descrição inteira, de onde sai o trecho do card. Coletor pronto e testado com exemplos reais anonimizados.</li>
+      <li>Normalização R1 a R8: área, cargo, modalidade, contrato, senioridade, salário, região e data, cada regra com a tabela da SP-03 em teste e as 7 sabotagens pegas. Municípios e estados vêm da API do IBGE.</li>
+      <li>A Adzuna saiu: não tem plano gratuito (AD-26). A Jooble entra na onda 2, mas a chave que veio é do índice internacional e quase não tem vaga do Brasil (EA-02).</li>
+      <li>Nova pergunta: vaga de banco de talentos da Gupy entra na lista? (EA-15)</li>
+    </ul>
+  </div>
   <h3>Versão 8 (29/11): onda 1 aceita</h3>
   <div class="mudou">
     <ul class="lista">
@@ -260,8 +270,8 @@ html { scroll-behavior: smooth; }
     <table>
       <thead><tr><th>Id</th><th>O que falta</th><th>Dono</th><th>Até fechar</th></tr></thead>
       <tbody>
-        <tr><td class="num">EA-01</td><td>Endpoint público da Gupy (o do desenho dá 404)</td><td>equipe técnica</td><td>Gupy não entra</td></tr>
-        <tr><td class="num">EA-02</td><td>Cota real da Adzuna (a documentação não diz)</td><td>Renan</td><td>A cada 2 dias, 1 página por termo</td></tr>
+        
+        <tr><td class="num">EA-02</td><td>Acesso da Jooble às vagas do Brasil (a chave é do índice internacional)</td><td>Renan</td><td>Jooble desligada</td></tr>
         <tr><td class="num">EA-03</td><td>E-mail próprio para o link mágico: o padrão do Supabase só entrega para o time e manda 2 por hora</td><td>Renan</td><td>Só o Renan entra</td></tr>
         <tr><td class="num">EA-04</td><td>Como dividir o estado do Rio em regiões</td><td>Renan e usuária</td><td>Região «Não identificada»</td></tr>
         <tr><td class="num">EA-05</td><td>Catálogo de termos por área</td><td>Renan e usuária</td><td>Catálogo proposto, 45 termos</td></tr>
@@ -270,7 +280,8 @@ html { scroll-behavior: smooth; }
         <tr><td class="num">EA-08</td><td>Horário da rodada</td><td>Renan</td><td>06:17</td></tr>
         <tr><td class="num">EA-09</td><td>Retenção</td><td>Renan</td><td>Nada se apaga</td></tr>
         <tr><td class="num">EA-10</td><td>Vaga não remota da busca no RJ sem cidade reconhecida</td><td>Renan</td><td>Entra como «Não identificada»</td></tr>
-        <tr><td class="num">EA-11 a 14</td><td>Pausa do Supabase; remotas na Adzuna; JobSpy; Sólides</td><td>equipe técnica</td><td>Conferir na onda em que entram</td></tr>
+        <tr><td class="num">EA-11, 13, 14</td><td>Pausa do Supabase; JobSpy; Sólides</td><td>equipe técnica</td><td>Conferir na onda em que entram</td></tr>
+        <tr><td class="num">EA-15</td><td>Vaga de banco de talentos da Gupy entra na lista?</td><td>Renan</td><td>Entra, com contrato não informado</td></tr>
       </tbody>
     </table>
   </div>
@@ -456,9 +467,9 @@ stateDiagram-v2
     <table>
       <thead><tr><th>Fonte</th><th>Onda</th><th>Como coletar</th><th>Data</th><th>Situação</th></tr></thead>
       <tbody>
-        <tr><td>Gupy</td><td class="num">2</td><td>API pública do portal</td><td>exata</td><td><span class="pill bad">endpoint dá 404 · EA-01</span></td></tr>
-        <tr><td>Adzuna</td><td class="num">2</td><td>API oficial, a cada 2 dias</td><td>exata</td><td><span class="pill wait">falta a chave · EA-02</span></td></tr>
-        <tr><td>Jooble</td><td class="num">4</td><td>API oficial</td><td>atualização</td><td><span class="pill todo">a fazer</span></td></tr>
+        <tr><td>Gupy</td><td class="num">2</td><td>Busca do portal (estado, remoto, ordem por data)</td><td>exata</td><td><span class="pill ok">coletor pronto</span></td></tr>
+        <tr><td>Adzuna</td><td class="num">-</td><td>Saiu: sem plano gratuito (AD-26)</td><td>-</td><td><span class="pill bad">fora</span></td></tr>
+        <tr><td>Jooble</td><td class="num">2</td><td>API oficial, 100 pedidos por dia</td><td>atualização</td><td><span class="pill wait">falta o acesso ao Brasil · EA-02</span></td></tr>
         <tr><td>Indeed</td><td class="num">4</td><td>JobSpy</td><td>exata</td><td><span class="pill todo">a fazer · EA-13</span></td></tr>
         <tr><td>Catho</td><td class="num">4</td><td>Páginas de busca por cidade</td><td>a confirmar</td><td><span class="pill todo">a fazer</span></td></tr>
         <tr><td>InfoJobs</td><td class="num">4</td><td>Páginas de busca</td><td>relativa</td><td><span class="pill todo">a fazer</span></td></tr>
@@ -743,6 +754,7 @@ sequenceDiagram
         <tr><td class="num">23</td><td>Modalidade não informada conta como não remota</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">24</td><td>Adzuna com 1 página; fonte sem ordem por data lê até o teto</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">25</td><td>Remota pelo filtro da fonte conta como remota</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">26</td><td>Adzuna sai (sem plano gratuito); Jooble entra na onda 2</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -757,18 +769,18 @@ sequenceDiagram
       <thead><tr><th>Id</th><th>Rege</th><th>Versão</th></tr></thead>
       <tbody>
         <tr><td>00</td><td>Índice e RETOMAR AQUI</td><td class="num">0.5</td></tr>
-        <tr><td>DOC-01</td><td>Escopo e jornada</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-01</td><td>Escopo e jornada</td><td class="num">1.1</td></tr>
         <tr><td>DOC-02</td><td>Glossário</td><td class="num">1.0</td></tr>
         <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.0</td></tr>
-        <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.1</td></tr>
         <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.1</td></tr>
         <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.1</td></tr>
-        <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.0</td></tr>
-        <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.1</td></tr>
         <tr><td>DOC-09</td><td>Pendências</td><td class="num">viva</td></tr>
-        <tr><td>SP-01</td><td>Coleta: contrato, passagem da fonte, cliente HTTP</td><td class="num">1.1</td></tr>
-        <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.0</td></tr>
-        <tr><td>SP-03</td><td>Normalização</td><td class="num">1.0</td></tr>
+        <tr><td>SP-01</td><td>Coleta: contrato, passagem da fonte, cliente HTTP</td><td class="num">1.2</td></tr>
+        <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.2</td></tr>
+        <tr><td>SP-03</td><td>Normalização</td><td class="num">1.1</td></tr>
         <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.0</td></tr>
         <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.0</td></tr>
       </tbody>

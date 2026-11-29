@@ -1,10 +1,10 @@
 # SP-03 - Normalização
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: especificar como cada vaga bruta vira uma vaga normalizada ou um descarte, só com regras.
 Consumidores: quem codifica `collector/normalize/`; quem escreve os testes; SP-04, que recebe o resultado.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização); DOC-03; DOC-04 (AD-01, AD-15, AD-17); revisão técnica 2, itens 1, 5 e 9.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -264,10 +264,20 @@ Número em formato brasileiro: `5.000`, `5.000,00`, `5000`, `5000,00`. **Períod
 | Contar a data relativa de `first_seen_at` | o 2º exemplo de R8 |
 | Usar `token_set_ratio` em R2 | o 5º exemplo de R2 |
 
-## 7. Pendências
+## 7. Leituras de implementação (T2.4, 29/11/2026)
+
+Pontos que o texto acima deixava em aberto e que o código decidiu assim; mudar qualquer um é mudar esta spec.
+
+- **R3:** o empate de `remoto` com `presencial` decide `nao_informada` já no título; o texto não é lido depois.
+- **R6:** «a combinar» só vale quando os passos 4 a 6 não acharam nenhum valor; com valor achado, vale o valor. Faixa com mínimo maior que o máximo fica sem salário. Sem mapa de período por fonte ainda (revisão 3, N9), número dado pela fonte vale por mês.
+- **R7 regra 6:** a cidade não reconhecida não é gravada em `city`; o texto da fonte fica em `location_text`.
+- **Regiões:** até a EA-04 fechar, `config/regioes-rj.yaml` tem os 92 municípios do IBGE numa região só, «Não identificada» (DOC-08 §6); a cidade já sai com a grafia do IBGE.
+- **Dicionários de produção:** `areas.yaml` e `cargos.yaml` são uma proposta inicial, a revisar com a usuária (EA-05); `estados.yaml` e `municipios-br.yaml` saem da API do IBGE.
+
+## 8. Pendências
 
 EA-04, EA-06, EA-10 (DOC-09).
 
-## 8. Índice das cláusulas
+## 9. Índice das cláusulas
 
 CQ-SP03-01 a CQ-SP03-09.

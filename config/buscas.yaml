@@ -16,9 +16,8 @@ coleta:
 # parar_por_conhecidas é obrigatório: true só para fonte que ordena por data (SP-02 CQ-SP02-01).
 # Todas desligadas até cada coletor existir (onda 2 e 4); fonte ligada sem coletor grava erro.
 fontes:
-  gupy:     { ligada: false, intervalo_s: 1.0, parar_por_conhecidas: false }   # ordem a confirmar (EA-01)
-  adzuna:   { ligada: false, intervalo_s: 2.0, a_cada_dias: 2, max_paginas: 1, escopos: [rj], parar_por_conhecidas: true }  # sort_by a confirmar
-  jooble:   { ligada: false, intervalo_s: 2.0, parar_por_conhecidas: false }
+  gupy:     { ligada: false, intervalo_s: 1.0, parar_por_conhecidas: true }    # ordena por data (EF-09)
+  jooble:   { ligada: false, intervalo_s: 2.0, max_paginas: 1, escopos: [rj], parar_por_conhecidas: false }  # 100 pedidos/dia (AD-26); falta o acesso ao Brasil (EA-02)
   indeed:   { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: true }
   catho:    { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: false }
   infojobs: { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: false }

@@ -1,0 +1,6 @@
+# Dicionário fixo de teste (SP-03 CQ-SP03-09): regiões inventadas só para o teste.
+regioes:
+  - {nome: Capital, municipios: [Rio de Janeiro]}
+  - {nome: Baixada Fluminense, municipios: [Duque de Caxias, Nova Iguaçu]}
+  - {nome: Leste Metropolitano, municipios: [Niterói, São Gonçalo]}
+  - {nome: Médio Paraíba, municipios: [Volta Redonda, Bom Jardim]}

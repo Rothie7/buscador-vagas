@@ -1,10 +1,10 @@
 # DOC-04 - Arquitetura e decisões
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: o esqueleto do sistema e o registro das decisões que o código não pode reabrir.
 Consumidores: quem monta a estrutura do repositório; quem codifica qualquer módulo; o Renan, que decide.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): AD-26 (a Adzuna sai, a Jooble entra na onda 2); AD-07 e AD-24 anotadas.
 Aprovação: documento aprovado pelo Renan em 2026-11-29 («documentação aprovada»); AD `decidida` vale; AD `proposta` NÃO autoriza implementação até o Renan aprovar.
 Deriva de: DOC-01; desenho inicial (`historico/desenho-inicial-2026-11-27.md`); nota `CEREBRO\memoria\projetos\project-buscador-vagas.md`; `historico/revisao-tecnica-1-codigo-2026-11-27.md`; `historico/revisao-tecnica-2-documentacao-2026-11-28.md`.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -22,7 +22,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 ## 2. Visão geral
 
 ```
-config/buscas.yaml ─► passagem gupy ─► passagem adzuna ─► ... ─► raw_jobs ─► normalizar (SP-03) ─► gravar vaga (SP-04) ─► jobs
+config/buscas.yaml ─► passagem gupy ─► passagem jooble ─► ... ─► raw_jobs ─► normalizar (SP-03) ─► gravar vaga (SP-04) ─► jobs
                       (em sequência, cada uma isolada)               │                                                      │
                                                             collector_runs ─────────────────────────► site (Vercel, só leitura)
                                                                                      ▲
@@ -65,8 +65,7 @@ buscador-vagas/
 |---|---|---|
 | Projeto no Supabase e `DATABASE_URL` | banco e login | toda rodada real; o site |
 | SMTP próprio no Supabase [EM ABERTO: EA-03] | entregar o link mágico à usuária | o login dela (onda 3) |
-| Chave da Adzuna | fonte Adzuna | só a Adzuna |
-| Chave da Jooble | fonte Jooble | só a Jooble |
+| Chave da Jooble com acesso ao Brasil [EM ABERTO: EA-02] | fonte Jooble | só a Jooble |
 | Repositório público no GitHub | Actions e cron | a rodada agendada |
 | Projeto na Vercel | o site | o site |
 
@@ -80,7 +79,7 @@ buscador-vagas/
 | AD-04 | decidida | 27/11, Renan | Banco e login no Supabase, e não no Neon | o login por link mágico é do Supabase Auth |
 | AD-05 | decidida | desenho inicial, Renan | O site só lê do banco; não coleta nada | a Vercel Hobby tem cron 1x/dia e função de até 300 s |
 | AD-06 | decidida | desenho inicial, Renan | Cada fonte é um módulo isolado | se uma quebrar, as outras seguem |
-| AD-07 | decidida | 27/11, Renan | Uma rodada por dia; a Adzuna a cada 2 dias | «estaremos confortáveis com 1 busca por dia»; a cota da Adzuna não cabe todo dia |
+| AD-07 | decidida | 27/11, Renan | Uma rodada por dia; a Adzuna a cada 2 dias (a parte da Adzuna caiu com a AD-26) | «estaremos confortáveis com 1 busca por dia»; a cota da Adzuna não cabe todo dia |
 | AD-08 | decidida | 27/11, Renan | Busca ampla por área, com catálogo de termos por área | «o intuito é divulgação de vagas de emprego, então a busca por área é a ideal» |
 | AD-09 | decidida | 27/11, Renan | Sem teto de vagas no banco | «sem teto, ela escolhe no site» |
 | AD-10 | decidida | 27/11 e 28/11, Renan | Sem página de vaga e sem buscar descrição completa; o card mostra o resumo, o trecho que a listagem já traz (até 300 caracteres) e o link | «só o card com resumo atende + o link da vaga»; «se for possível ter o trecho da descrição eu aceito» |
@@ -97,8 +96,9 @@ buscador-vagas/
 | AD-21 | recusada | 28/11, Renan | (Proposta técnica: cada fonte em job próprio do Actions.) Fica um job só: as fontes em sequência, cada passagem isolada, e a normalização no fim mesmo se alguma falhou | o teto de 60 min que motivou a proposta era nosso; o do GitHub é 6 h por job (revisão 3); rever na onda 4 se a duração medida ficar longa |
 | AD-22 | decidida | 28/11, Renan | O filtro de região vale só para as não remotas; `Remoto` sai da lista de regiões | evita que Baixada mais Remoto dê zero (revisão 2) |
 | AD-23 | decidida | 28/11, Renan | Modalidade não informada conta como não remota para a geografia | aceito pelo Renan em 28/11 |
-| AD-24 | decidida | 28/11, Renan | Adzuna com 1 página por termo e só escopo `rj`; fonte sem ordem por data lê até o teto, sem parar por conhecidas | cota estimada da Adzuna; vagas novas abaixo das conhecidas em fonte ordenada por relevância |
+| AD-24 | decidida | 28/11, Renan | Adzuna com 1 página por termo e só escopo `rj` (caiu com a AD-26); fonte sem ordem por data lê até o teto, sem parar por conhecidas | cota estimada da Adzuna; vagas novas abaixo das conhecidas em fonte ordenada por relevância |
 | AD-25 | decidida | 28/11, Renan | Vaga de busca `remoto_br` feita pelo filtro de remoto da própria fonte conta como remota quando título e texto não dizem a modalidade | sem isso, as remotas do LinkedIn (`f_WT=2`), que raramente dizem «remoto» no título, seriam descartadas como presenciais fora do RJ (revisão 3) |
+| AD-26 | decidida | 29/11, Renan | A Adzuna sai do projeto; a Jooble entra na onda 2 no lugar dela, com 1 página por termo e só escopo `rj`, dentro do limite de 100 pedidos por dia | «Adzuna não tem plano free precisamos de outra opção» (AD-02: infraestrutura gratuita); a Jooble mandou a chave com «limite padrão de 100 solicitações por dia» |
 
 ## 7. Requisitos não funcionais
 
