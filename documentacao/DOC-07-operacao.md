@@ -1,0 +1,71 @@
+# DOC-07 - Infraestrutura, configuração e operação
+Projeto: buscador-vagas
+Versão: 1.0 (aprovada)
+Data: 2026-11-28
+Papel: ambientes, agendamento, chaves de configuração e o que fazer quando algo falha.
+Consumidores: o Renan, que opera; quem escreve os workflows.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `coletar` com um job por fonte e o job `normalizar` depois (AD-21, proposta); chaves `parar_por_conhecidas` e `escopos`; mudança de dicionário vale para todas as vagas só com o reprocessamento. v0.3 (2026-11-28, Renan): AD-21 recusada; `coletar` com um job e dois passos, `fontes` e `normalizar`; falha da classificação na tabela de operação; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Aprovação: Renan, 2026-11-29 («documentação aprovada»).
+Deriva de: DOC-04; SP-01; SP-03 §2; documentação do GitHub Actions e do Supabase.
+Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
+
+## 1. Ambientes
+
+| Ambiente | Banco | Para quê |
+|---|---|---|
+| Local | o mesmo Supabase, via `.env` | migração, rodar uma fonte à mão, plano B do LinkedIn |
+| GitHub Actions | o mesmo Supabase, via segredo | a rodada diária e os testes |
+| Vercel | o mesmo Supabase, leitura | o site |
+
+Um banco só; não há homologação (projeto pessoal, sem dado de terceiro além dos anúncios).
+
+## 2. Workflows
+
+| Workflow | Quando | Jobs | `timeout-minutes` |
+|---|---|---|---|
+| `testes.yml` | a cada push e pull request | `pytest`; busca de segredos de DOC-06 CQ-06-01 | 10 |
+| `coletar.yml` | `cron: "17 9 * * *"` (06:17 de Brasília) [EM ABERTO: EA-08], e à mão (`workflow_dispatch`) | um job, `coletar`, com dois passos: 1) `fontes`: `python -m collector.run --batch $GITHUB_RUN_ID`, todas as fontes em sequência (SP-01 §4), `timeout-minutes: 240`; 2) `normalizar`: `python -m collector.normalize`, com `if: always()` | 300 no job |
+
+- **CQ-07-01** `coletar.yml` DEVE ter `concurrency` com `cancel-in-progress: false`, para duas rodadas nunca rodarem juntas.
+- **CQ-07-02** O passo `normalizar` DEVE rodar mesmo quando o passo `fontes` falhou ou estourou o tempo (`if: always()`). O teto do passo `fontes` (240) fica abaixo do teto do job (300) para sobrar tempo à normalização; se mesmo assim ela não rodar, as vagas brutas pendentes entram na rodada seguinte (SP-03 §2).
+
+**Por que um job só (AD-21 recusada).** O GitHub corta um job em 6 horas, e repositório público não paga minutos. A rodada com as 8 fontes cabe nisso com folga estimada; a duração real se mede na onda 4 (DOC-04 §7), e só então se revê.
+
+## 3. Chaves de configuração (`config/buscas.yaml`)
+
+| Chave | Padrão | Efeito |
+|---|---|---|
+| `areas` | o catálogo [EM ABERTO: EA-05] | os termos de busca, por área |
+| `fontes.<f>.ligada` | `false` | a fonte roda ou não |
+| `fontes.<f>.intervalo_s` | 1.0 | SP-01 H1 |
+| `fontes.<f>.a_cada_dias` | 1; Adzuna 2 | SP-01 CQ-SP01-09 |
+| `fontes.<f>.max_paginas` | 5; Adzuna 1 | SP-01 CQ-SP01-02 |
+| `fontes.<f>.parar_por_conhecidas` | por fonte (SP-02 CQ-SP02-01) | SP-01 P5 |
+| `fontes.<f>.escopos` | `[rj, remoto_br]`; Adzuna `[rj]` | SP-01 CQ-SP01-03 |
+| `coleta.parar_apos_conhecidas` | 20 | SP-01 P5 |
+| `coleta.timeout_s` | 30 | SP-01 H2 |
+| `coleta.retry_after_max_s` | 60 | SP-01 H4 |
+
+Mudar um arquivo de `config/` vale, na rodada seguinte, para as vagas brutas pendentes (SP-03 §2); para todas, rodar `python -m collector.reprocess`.
+
+## 4. Operação: situação e ação
+
+| Situação | Onde aparece | Ação |
+|---|---|---|
+| Vagas brutas esperando classificação há mais de 36 h, ou última classificação há mais de 36 h | `/saude` (SP-05 §6) | Actions, `coletar`, passo `normalizar`: ler o erro; corrigir e rodar `python -m collector.normalize` |
+| Fonte vermelha com `erro` | `/saude` | ler `error`; se o site mudou, ajustar o módulo e gravar um exemplo novo |
+| Fonte `bloqueado` dois dias seguidos | `/saude` | subir `intervalo_s`; no LinkedIn, rodar na máquina local |
+| Faixa «Nenhuma rodada nas últimas 36 horas» | `/saude` | GitHub, aba Actions, `coletar`: «Enable workflow»; depois «Run workflow» |
+| Projeto do Supabase pausado | o site não carrega | painel do Supabase: «Restore project» [EM ABERTO: EA-11] |
+| Banco acima de 400 MB | `/saude` | conferir a retenção (DOC-05 §4) |
+| Dicionário novo | | `python -m collector.reprocess` |
+
+**Desligamento do cron.** «In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days» (docs.github.com, conferido 27/11). Commit no repositório conta como atividade.
+
+## 5. Pendências
+
+EA-05, EA-08, EA-11 (DOC-09).
+
+## 6. Índice das cláusulas
+
+CQ-07-01, CQ-07-02.

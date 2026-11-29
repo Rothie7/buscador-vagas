@@ -1,0 +1,20 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - name: busca de segredos (DOC-06 CQ-06-01)
+        run: python -m collector.segredos
+      # Sem DATABASE_URL aqui, os testes de banco são pulados e o pytest diz quantos (-rs).
+      - run: pytest -q -rs

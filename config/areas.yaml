@@ -1,0 +1,21 @@
+# Áreas fixas do buscador. As palavras-chave de título entram na etapa 3 (normalização).
+areas:
+  - Tecnologia
+  - Logística
+  - Transporte
+  - Serviços gerais
+  - Educação
+  - Saúde
+  - Administrativo
+  - Financeiro e contábil
+  - Comercial e vendas
+  - Atendimento
+  - Marketing e comunicação
+  - Recursos humanos
+  - Engenharia
+  - Indústria e produção
+  - Construção civil
+  - Alimentação e hotelaria
+  - Varejo
+  - Jurídico
+  - Outras

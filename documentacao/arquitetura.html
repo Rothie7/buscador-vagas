@@ -1,0 +1,778 @@
+<title>Buscador de Vagas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: indice lateral fixo no computador, coluna unica no celular; diagramas sempre sobre a prancheta clara. */
+:root {
+  --bg: #f4f6f7;
+  --surface: #ffffff;
+  --fg: #1b2328;
+  --muted: #5a6870;
+  --line: #d5dde1;
+  --accent: #1d5a7a;
+  --accent-soft: #e3eef4;
+  --ok: #2f7d4f;
+  --ok-soft: #e2f2e8;
+  --wait: #9a6a00;
+  --wait-soft: #fbf0d6;
+  --todo: #6b7780;
+  --todo-soft: #eceff1;
+  --bad: #b3261e;
+  --bad-soft: #fbe4e2;
+  --paper: #fbfcfc;
+  --paper-fg: #1b2328;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12181c; --surface: #1a2227; --fg: #e3e9ec; --muted: #9aa8b0; --line: #2c373e;
+    --accent: #7fb8d6; --accent-soft: #1d3340; --ok: #6cc48f; --ok-soft: #173326;
+    --wait: #e0b450; --wait-soft: #3a2f14; --todo: #9aa8b0; --todo-soft: #242e34;
+    --bad: #f08c84; --bad-soft: #3d1c1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12181c; --surface: #1a2227; --fg: #e3e9ec; --muted: #9aa8b0; --line: #2c373e;
+  --accent: #7fb8d6; --accent-soft: #1d3340; --ok: #6cc48f; --ok-soft: #173326;
+  --wait: #e0b450; --wait-soft: #3a2f14; --todo: #9aa8b0; --todo-soft: #242e34;
+  --bad: #f08c84; --bad-soft: #3d1c1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; padding-block: 32px 64px; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+nav.toc .toc-title { font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+nav.toc a { color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 4px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); background: var(--accent-soft); outline: none; }
+main { min-width: 0; display: flex; flex-direction: column; gap: 56px; }
+header.top { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2.4rem; font-weight: 700; }
+h2 { font-size: 1.55rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 24px; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .86em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
+a { color: var(--accent); }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--muted); }
+.meta-row b { color: var(--fg); font-weight: 600; }
+.parada { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 32px; }
+.parada > div { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.parada h3 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.parada ul, .parada ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.etapas { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.etapa { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.etapa .n { font-family: var(--font-mono); color: var(--muted); font-size: 14px; }
+.etapa .t { font-weight: 600; }
+.etapa .d { grid-column: 2 / 4; color: var(--muted); font-size: 15px; }
+.pill { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .03em; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.wait { background: var(--wait-soft); color: var(--wait); }
+.pill.todo { background: var(--todo-soft); color: var(--todo); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.prancheta { background: var(--paper); color: var(--paper-fg); color-scheme: light; border: 1px solid var(--line); border-radius: 8px; padding: 20px; overflow-x: auto; }
+.prancheta pre.mermaid { margin: 0; background: transparent; font-family: var(--font-body); display: flex; justify-content: center; min-width: min-content; }
+figcaption { font-size: 14.5px; color: var(--muted); max-width: 78ch; }
+figcaption b { color: var(--fg); }
+.tabela { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-weight: 600; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+pre.tree { margin: 0; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.6; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; overflow-x: auto; }
+.tree .f { color: var(--ok); }
+.tree .p { color: var(--muted); }
+.duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.duas > * { min-width: 0; }
+.lista { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+.legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; color: var(--muted); align-items: center; }
+.card-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.card-demo .ct { font-weight: 600; font-size: 1.05rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.card-demo .cl { color: var(--muted); font-size: 14.5px; }
+.card-demo .cb { margin-top: 8px; align-self: flex-start; background: var(--accent); color: var(--bg); border-radius: 6px; padding: 6px 14px; font-weight: 600; font-size: 14px; }
+.mudou { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  nav.toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  nav.toc .toc-title { width: 100%; }
+  h1 { font-size: 1.9rem; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Seções">
+  <span class="toc-title">Buscador de Vagas</span>
+  <a href="#andamento">Andamento</a>
+  <a href="#mudou">O que mudou</a>
+  <a href="#pendencias">Perguntas abertas</a>
+  <a href="#pessoas">Quem é quem</a>
+  <a href="#arquitetura">Arquitetura</a>
+  <a href="#modulos">Módulos</a>
+  <a href="#coleta">Rodada de coleta</a>
+  <a href="#recuo">Repetição e bloqueio</a>
+  <a href="#fontes">Fontes</a>
+  <a href="#normalizacao">Normalização</a>
+  <a href="#dedup">Deduplicação</a>
+  <a href="#dados">Modelo de dados</a>
+  <a href="#site">Site e acesso</a>
+  <a href="#operacao">Operação</a>
+  <a href="#repositorio">Repositório</a>
+  <a href="#decisoes">Decisões</a>
+  <a href="#documentacao">Documentos</a>
+</nav>
+
+<main>
+<header class="top">
+  <span class="eyebrow">Documento central de arquitetura · versão 7</span>
+  <h1>Buscador de Vagas</h1>
+  <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
+  <div class="meta-row">
+    <span>Atualizado em <b>29/11/2026</b></span>
+    <span>Repositório <b class="mono">Desktop\buscador-vagas</b></span>
+    <span>Hub no Obsidian <b class="mono">CEREBRO\projetos\buscador-vagas.md</b></span>
+  </div>
+</header>
+
+<!-- ============ ANDAMENTO ============ -->
+<section id="andamento">
+  <h2>Andamento</h2>
+  <div class="parada">
+    <div>
+      <h3>Ponto de parada</h3>
+      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). A T1.3 está escrita e conferida localmente: workflow <code>coletar</code>, fonte de teste e busca de segredos. 87 testes verdes. Falta só o aceite da onda 1: a primeira rodada no GitHub Actions.</p>
+    </div>
+    <div>
+      <h3>Depende do Renan</h3>
+      <ol>
+        <li>Responder as perguntas abertas que são dele.</li>
+        <li>Criar o repositório público no GitHub, com o segredo <code>DATABASE_URL</code>, e a chave da Adzuna. O projeto no Supabase já existe.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Próximo passo</h3>
+      <p>Com o repositório público e o segredo <code>DATABASE_URL</code>: primeiro commit, rodar <code>coletar</code> à mão com a fonte de teste (aceite da onda 1). Depois, onda 2: Gupy e Adzuna.</p>
+    </div>
+  </div>
+  <div class="etapas" role="list">
+    <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
+    <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill wait">em curso</span><span class="d">T1.1, T1.2 e T1.4 prontas; T1.3 escrita, falta rodá-la no GitHub (precisa do repositório público).</span></div>
+    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Adzuna gravam vagas normalizadas e deduplicadas</span><span class="pill todo">a fazer</span><span class="d">O endpoint da Gupy do desenho inicial responde 404 (EA-01).</span></div>
+    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
+    <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
+    <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
+  </div>
+</section>
+
+<!-- ============ O QUE MUDOU ============ -->
+<section id="mudou">
+  <h2>O que mudou</h2>
+  <h3>Versão 7 (29/11): onda 1 pronta para o aceite</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Teste de arquitetura: barra SDK de IA, o coletor importando o site (e o contrário) e uma fonte importando outra; cada regra tem um caso sabotado que é pego.</li>
+      <li>Busca de segredos no repositório público, no CI a cada envio. Nenhum dado pessoal achado. Os exemplos da própria regra no DOC-06 eram achados pela busca; agora são descritos (DOC-06 v1.1).</li>
+      <li>Workflow <code>coletar</code>: um job, as fontes em sequência, a classificação no fim mesmo se falhar; fonte de teste com 3 vagas fixas, ligada só no disparo manual. Conferida contra o banco real: 3 vagas novas, passagem ok.</li>
+    </ul>
+  </div>
+  <h3>Versão 6 (29/11): banco criado e coleta pela SP-01</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Banco criado no Supabase pela migração copiada do DOC-05; conexão pelo Session pooler, que funciona também no GitHub Actions.</li>
+      <li>O teste achou um furo que o documento não previa: o Supabase deixa a chave pública executar toda função nova. A migração 002 fecha isso, e virou regra (CQ-05-10).</li>
+      <li>Coleta reescrita pela SP-01: as fontes em sequência, cada uma isolada; vaga conhecida medida contra o início da passagem; repetição de 429, 403, 5xx e rede com teto de 60 s; fonte a cada N dias.</li>
+      <li>Ao escrever o teste, faltava dizer o que fazer com a vaga já gravada nesta passagem por outra busca na contagem de conhecidas: ficou neutra (SP-01 v1.1).</li>
+      <li>59 testes verdes, 11 deles contra o banco real, cada um numa transação desfeita; as 6 sabotagens da SP-01 deixam a suíte vermelha.</li>
+    </ul>
+  </div>
+  <h3>Versão 5 (29/11): documentação aprovada</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>O Renan aprovou os 14 documentos como versão 1.0, sem mudança de conteúdo. A onda 0 fechou e começa a onda 1.</li>
+      <li>Projeto no Supabase criado.</li>
+    </ul>
+  </div>
+  <h3>Versão 4 (28/11): terceira revisão técnica e duas decisões do Renan</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Um job só no GitHub: as fontes rodam uma depois da outra, cada uma isolada, e a classificação roda no fim mesmo se alguma falhar. A proposta de um job por fonte foi recusada (AD-21): o limite real do GitHub é 6 horas por job, e não os 60 minutos que eu tinha suposto.</li>
+      <li>Vaga achada pelo filtro «remoto» da própria fonte, como no LinkedIn, conta como remota mesmo sem a palavra no texto (AD-25).</li>
+      <li>Vaga com duas fontes: salário, local e área vêm cada um inteiro de uma fonte só. Antes, «a partir de R$ 1.800» de uma fonte e «até R$ 1.500» de outra viravam uma faixa impossível.</li>
+      <li>A saúde mostra quantas vagas esperam classificação e quando foi a última; faixa vermelha se a classificação parar.</li>
+      <li>Consertos menores: a busca de segredos não confunde mais qualquer número longo com telefone; a tabela de migrações não é criada duas vezes; o trecho cortado nunca passa de 300 caracteres e sai sem HTML; o tamanho do banco é lido por uma função própria.</li>
+    </ul>
+  </div>
+  <h3>Versão 3 (28/11): consertos da revisão e decisões do Renan</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>O filtro de região vale só para as vagas não remotas; «Remoto» saiu da lista de regiões.</li>
+      <li>Vaga sem modalidade informada conta como não remota: só entra se for do estado do Rio. Remota é do Brasil.</li>
+      <li>O card ganhou o trecho da vaga (até 300 caracteres) quando a fonte já o entrega.</li>
+      <li>Adzuna com 1 página por termo (cerca de 675 pedidos por mês); fontes que não ordenam por data leem até o teto todo dia.</li>
+      <li>Vaga gravada por uma rodada interrompida não se perde: a normalização pega toda vaga bruta ainda não normalizada.</li>
+      <li>A vaga é recalculada a partir de todas as suas fontes e nunca recriada; duas vagas já existentes nunca se juntam.</li>
+      <li>Regras de texto corrigidas: «Gerente de Vendas» mantém o cargo; salário só em contexto de salário; «acesso remoto» não faz a vaga virar remota.</li>
+    </ul>
+  </div>
+  <h3>Versão 2 (27/11)</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>A usuária <b>divulga vagas</b>; a busca virou <b>ampla, por área</b>, com um catálogo de termos por área.</li>
+      <li>Uma rodada por dia; a Adzuna a cada 2 dias. Sem teto de vagas.</li>
+      <li>Filtros: região, área, modalidade, período e contrato. Saíram texto, cargo, senioridade, salário, fonte e a ordenação por salário.</li>
+      <li>Saiu a página da vaga com descrição completa: o card mostra tudo o que a vaga trouxer e o link.</li>
+      <li>Presencial e híbrida só no estado do Rio; remota de qualquer lugar; a região se escolhe no site.</li>
+      <li>Telegram e checagem de links foram para depois. Repositório público.</li>
+      <li>Login por link mágico para dois e-mails; a saúde é só do Renan.</li>
+      <li>A revisão técnica achou 9 defeitos no código da etapa 1; todos entraram como regra na SP-01.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PENDENCIAS ============ -->
+<section id="pendencias">
+  <h2>Perguntas abertas</h2>
+  <p>Lista completa em DOC-09. Enquanto uma pendência não fecha, vale a coluna «Até fechar», e nunca um valor inventado.</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Id</th><th>O que falta</th><th>Dono</th><th>Até fechar</th></tr></thead>
+      <tbody>
+        <tr><td class="num">EA-01</td><td>Endpoint público da Gupy (o do desenho dá 404)</td><td>equipe técnica</td><td>Gupy não entra</td></tr>
+        <tr><td class="num">EA-02</td><td>Cota real da Adzuna (a documentação não diz)</td><td>Renan</td><td>A cada 2 dias, 1 página por termo</td></tr>
+        <tr><td class="num">EA-03</td><td>E-mail próprio para o link mágico: o padrão do Supabase só entrega para o time e manda 2 por hora</td><td>Renan</td><td>Só o Renan entra</td></tr>
+        <tr><td class="num">EA-04</td><td>Como dividir o estado do Rio em regiões</td><td>Renan e usuária</td><td>Região «Não identificada»</td></tr>
+        <tr><td class="num">EA-05</td><td>Catálogo de termos por área</td><td>Renan e usuária</td><td>Catálogo proposto, 45 termos</td></tr>
+        <tr><td class="num">EA-06</td><td>Lista de contratos</td><td>Renan</td><td>CLT, PJ, estágio, aprendiz, temporário, autônomo, cooperado</td></tr>
+        <tr><td class="num">EA-07</td><td>Checagem de links fica para depois?</td><td>Renan</td><td>Adiada</td></tr>
+        <tr><td class="num">EA-08</td><td>Horário da rodada</td><td>Renan</td><td>06:17</td></tr>
+        <tr><td class="num">EA-09</td><td>Retenção</td><td>Renan</td><td>Nada se apaga</td></tr>
+        <tr><td class="num">EA-10</td><td>Vaga não remota da busca no RJ sem cidade reconhecida</td><td>Renan</td><td>Entra como «Não identificada»</td></tr>
+        <tr><td class="num">EA-11 a 14</td><td>Pausa do Supabase; remotas na Adzuna; JobSpy; Sólides</td><td>equipe técnica</td><td>Conferir na onda em que entram</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PESSOAS ============ -->
+<section id="pessoas">
+  <h2>Quem é quem</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  R["Renan&lt;br/&gt;dono e mantenedor"]
+  C["equipe técnica Code&lt;br/&gt;escreve specs, código e documentação"]
+  B(["Buscador de Vagas"])
+  U["Usuária&lt;br/&gt;divulga vagas"]
+  IA["IA de texto da usuária&lt;br/&gt;fora do sistema"]
+  R -->|"decide, aprova specs, revisa"| C
+  C -->|"constrói"| B
+  U -->|"filtra e escolhe 30 a 40 por dia"| B
+  B -->|"card com resumo e link"| U
+  U -->|"passa a vaga"| IA
+  R -->|"vê a lista e a saúde"| B
+</pre>
+    </div>
+    <figcaption><b>Duas pessoas, papéis diferentes.</b> A usuária só consome a lista. O Renan também vê a lista e é o único que vê a saúde. A IA que escreve o texto de divulgação é da usuária e fica fora do sistema.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ ARQUITETURA ============ -->
+<section id="arquitetura">
+  <h2>Arquitetura</h2>
+  <p>A coleta e o site nunca se falam: o único ponto em comum é o banco. O coletor escreve, o site só lê no servidor.</p>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","clusterBkg":"#f1f4f5","clusterBorder":"#b9c5cb","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  CFG["config/buscas.yaml&lt;br/&gt;termos por área"]
+  subgraph F["Fontes de vagas"]
+    direction TB
+    F1["Gupy"]
+    F2["Adzuna · a cada 2 dias"]
+    F3["Jooble · Indeed · Catho&lt;br/&gt;InfoJobs · Sólides · LinkedIn"]
+  end
+  subgraph GA["GitHub Actions"]
+    direction TB
+    W1["coletar&lt;br/&gt;todo dia 06:17"]
+    W3["testes&lt;br/&gt;a cada push"]
+  end
+  subgraph SB["Supabase"]
+    direction TB
+    DB[("Postgres&lt;br/&gt;raw_jobs · jobs · collector_runs")]
+    AU["Auth&lt;br/&gt;link mágico"]
+  end
+  subgraph VC["Vercel"]
+    WEB["Site Next.js&lt;br/&gt;só leitura"]
+  end
+  U(["Usuária"])
+  R(["Renan"])
+  CFG --> W1
+  F1 & F2 & F3 -->|"HTTP com intervalo mínimo"| W1
+  W1 -->|"grava bruto, normaliza, deduplica"| DB
+  DB -->|"consulta no servidor"| WEB
+  AU -->|"sessão de dois e-mails"| WEB
+  WEB -->|"lista com filtros"| U
+  WEB -->|"lista e saúde"| R
+</pre>
+    </div>
+    <figcaption><b>O banco é a única fronteira.</b> A Vercel gratuita não serve para coletar (cron uma vez por dia e função de até 300 s), por isso a coleta fica no GitHub Actions. Telegram e checagem de links saíram do desenho por agora.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ MODULOS ============ -->
+<section id="modulos">
+  <h2>Módulos do coletor</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+flowchart TB
+  CFG["config.py&lt;br/&gt;catálogo e fontes"]
+  RUN["run.py&lt;br/&gt;a rodada"]
+  REG["sources/__init__.py&lt;br/&gt;registro das fontes"]
+  SRC["sources/gupy.py, adzuna.py ...&lt;br/&gt;collect e extract"]
+  HTTP["http.py&lt;br/&gt;intervalo, repetição, teto de espera"]
+  MOD["models.py&lt;br/&gt;SearchQuery · RawJob · Collector"]
+  STO["store.py&lt;br/&gt;grava no Postgres"]
+  MIG["migrate.py"]
+  NOR["normalize/&lt;br/&gt;área, região, modalidade, contrato,&lt;br/&gt;senioridade, salário, data"]
+  DED["dedup.py"]
+  REP["reprocess.py&lt;br/&gt;renormaliza todo o bruto"]
+  CFG -->|"buscas e fontes do dia"| RUN
+  REG -->|"fábrica de cada fonte"| RUN
+  RUN -->|"collect(query)"| SRC
+  SRC -->|"pedidos"| HTTP
+  SRC -->|"devolve RawJob"| MOD
+  RUN -->|"grava bruto e a passagem da fonte"| STO
+  RUN -->|"no fim da rodada"| NOR
+  REP --> NOR
+  NOR --> DED
+  classDef ajustar fill:#fbf0d6,stroke:#9a6a00,color:#1b2328
+  classDef afazer fill:#eceff1,stroke:#8a979f,color:#4a5a63,stroke-dasharray:4 3
+  classDef pronto fill:#e2f0e6,stroke:#2e7d4f,color:#1b2328
+  class CFG,RUN,REG,HTTP,MOD,STO,MIG pronto
+  class SRC,NOR,DED,REP afazer
+</pre>
+    </div>
+    <figcaption><b>Verde está pronto e testado pela SP-01; cinza tracejado ainda não existe.</b> A normalização lê só de <code>raw_jobs</code>, e assim mudar um dicionário e reprocessar não exige coletar de novo.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ COLETA ============ -->
+<section id="coleta">
+  <h2>Rodada de coleta</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","actorBkg":"#e3eef4","actorBorder":"#1d5a7a","noteBkgColor":"#fbf0d6","noteBorderColor":"#9a6a00","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant GA as GitHub Actions
+  participant P as Passagem da fonte
+  participant S as Coletor
+  participant DB as Postgres
+  participant N as Passo normalizar
+  GA->>P: todo dia 06:17, um job só, cada fonte ligada em sequência
+  alt sem coletor
+    P->>DB: linha erro "sem coletor"
+  else fora do dia, a_cada_dias
+    P->>DB: linha pulada
+  else roda hoje
+    P->>DB: linha rodando, o início da passagem vem do banco
+    loop cada termo e cada escopo, RJ e remotas do Brasil
+      P->>S: collect(termo, área, escopo, max_paginas)
+      S-->>P: vagas, página a página
+      P->>DB: grava bruta, nova ou conhecida
+      Note over P,DB: conhecida = já existia antes do início da passagem. 20 seguidas encerram a busca, se a fonte ordena por data
+      Note over P,S: erro nesta busca encerra só a busca
+    end
+    P->>DB: fecha a linha: ok, erro ou bloqueado
+  end
+  GA->>N: depois de todas as fontes, mesmo se alguma falhou
+  N->>DB: normaliza toda bruta pendente, grava vagas
+</pre>
+    </div>
+    <figcaption><b>Uma fonte que falha não derruba as outras.</b> As fontes rodam uma depois da outra no mesmo job, cada passagem isolada; o passo de coleta tem 4 horas, e o GitHub corta o job em 6 (AD-21 recusada). A normalização pega toda vaga bruta ainda não normalizada, inclusive a de uma passagem que caiu no meio. A descrição completa não é buscada; o trecho vem só quando a listagem já o traz.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ RECUO ============ -->
+<section id="recuo">
+  <h2>Repetição e bloqueio</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+stateDiagram-v2
+  direction LR
+  [*] --> Espera: pedido
+  Espera --> Pedido: completou intervalo_s
+  Pedido --> Ok: 2xx
+  Pedido --> FalhaTermo: outro 4xx
+  Pedido --> Repete: 429 ou 403
+  Pedido --> RepeteServidor: qualquer 5xx, timeout, rede
+  Repete --> Espera: Retry-After ou 2 s, 4 s, até 60 s
+  RepeteServidor --> Espera: 2 s, 4 s
+  Repete --> Bloqueado: 3ª tentativa recusada
+  RepeteServidor --> FalhaTermo: 3ª tentativa falhou
+  Ok --> [*]
+  FalhaTermo --> [*]: encerra só o termo
+  Bloqueado --> [*]: encerra a fonte na rodada
+</pre>
+    </div>
+    <figcaption><b>Só o bloqueio tira a fonte da rodada.</b> Qualquer outro erro encerra apenas o termo em curso. Nenhuma espera passa de 60 segundos, mesmo que a fonte peça uma hora.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ FONTES ============ -->
+<section id="fontes">
+  <h2>Fontes</h2>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Fonte</th><th>Onda</th><th>Como coletar</th><th>Data</th><th>Situação</th></tr></thead>
+      <tbody>
+        <tr><td>Gupy</td><td class="num">2</td><td>API pública do portal</td><td>exata</td><td><span class="pill bad">endpoint dá 404 · EA-01</span></td></tr>
+        <tr><td>Adzuna</td><td class="num">2</td><td>API oficial, a cada 2 dias</td><td>exata</td><td><span class="pill wait">falta a chave · EA-02</span></td></tr>
+        <tr><td>Jooble</td><td class="num">4</td><td>API oficial</td><td>atualização</td><td><span class="pill todo">a fazer</span></td></tr>
+        <tr><td>Indeed</td><td class="num">4</td><td>JobSpy</td><td>exata</td><td><span class="pill todo">a fazer · EA-13</span></td></tr>
+        <tr><td>Catho</td><td class="num">4</td><td>Páginas de busca por cidade</td><td>a confirmar</td><td><span class="pill todo">a fazer</span></td></tr>
+        <tr><td>InfoJobs</td><td class="num">4</td><td>Páginas de busca</td><td>relativa</td><td><span class="pill todo">a fazer</span></td></tr>
+        <tr><td>Sólides</td><td class="num">4</td><td>MCP público</td><td>a confirmar</td><td><span class="pill todo">a fazer · EA-14</span></td></tr>
+        <tr><td>LinkedIn</td><td class="num">4</td><td>Endpoint de convidado</td><td>exata</td><td><span class="pill todo">a fazer</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Cada fonte busca o estado do Rio para vagas não remotas e o Brasil para vagas remotas. Nome de campo «a confirmar» só entra no código depois de aparecer num exemplo real gravado (SP-02).</p>
+</section>
+
+<!-- ============ NORMALIZACAO ============ -->
+<section id="normalizacao">
+  <h2>Normalização</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  RAW[("raw_jobs")] --> EX["extract da fonte"]
+  EX --> D0{"tem link e título?"}
+  D0 -->|"não"| X1["descartada&lt;br/&gt;sem_link ou sem_titulo"]
+  D0 -->|"sim"| MOD["modalidade&lt;br/&gt;filtro remoto da fonte conta como remota&lt;br/&gt;não informada conta como não remota"]
+  MOD --> GEO{"não remota fora do RJ,&lt;br/&gt;ou sem local na busca nacional?"}
+  GEO -->|"sim"| X2["descartada&lt;br/&gt;fora_do_rj"]
+  GEO -->|"não"| REG["região: do arquivo,&lt;br/&gt;Remoto ou Não identificada"]
+  REG --> AREA{"área"}
+  AREA -->|"primeira regra: cargo no dicionário"| A["área da vaga"]
+  AREA -->|"segunda: palavra no título"| A
+  AREA -->|"terceira: categoria da fonte"| A
+  AREA -->|"quarta: área do termo de busca"| A
+  A --> RESTO["contrato, senioridade,&lt;br/&gt;salário, data"]
+  RESTO --> J["resultado entregue à gravação da vaga"]
+</pre>
+    </div>
+    <figcaption><b>Cada regra tem tabela de exemplos que o teste copia</b> (SP-03). A área guarda qual regra a decidiu. Campo que nenhuma regra decide recebe o valor de reserva, nunca um palpite.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ DEDUP ============ -->
+<section id="dedup">
+  <h2>Deduplicação</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","edgeLabelBackground":"#fbfcfc","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+flowchart TB
+  N["bruta normalizada"] --> DESC{"descartada?"}
+  DESC -->|"sim"| SOLTA["solta da vaga, se estava ligada"]
+  DESC -->|"não"| A{"já ligada a uma vaga?"}
+  A -->|"sim"| SAME["continua na mesma vaga"]
+  A -->|"não"| E{"tem empresa?"}
+  E -->|"não"| OWN["vaga nova, própria"]
+  E -->|"sim"| B{"vaga de outra fonte com a mesma&lt;br/&gt;chave e título parecido, 90 ou mais?"}
+  B -->|"não"| NOVA["vaga nova"]
+  B -->|"sim"| LIGA["liga à vaga existente"]
+  SAME & OWN & NOVA & LIGA & SOLTA --> REC["recalcula a vaga de todas as suas brutas:&lt;br/&gt;link da fonte mais direta, data mais antiga, fontes somadas"]
+  REC --> VAZIA{"ficou sem bruta?"}
+  VAZIA -->|"sim"| APAGA["apaga a vaga"]
+</pre>
+    </div>
+    <figcaption><b>A vaga é sempre recalculada, nunca recriada.</b> Campos que dependem uns dos outros (salário, local com modalidade, área com a regra) vêm inteiros de uma fonte só. O número dela e a data em que apareceu não mudam num reprocessamento. Vaga sem empresa, comum nos agregadores, não se junta, e duas vagas que já existem nunca se juntam: melhor uma repetida que uma junção errada.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ DADOS ============ -->
+<section id="dados">
+  <h2>Modelo de dados</h2>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","attributeBackgroundColorOdd":"#ffffff","attributeBackgroundColorEven":"#f1f4f5","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"13px"}}}%%
+erDiagram
+  jobs ||--o{ raw_jobs : "agrupa"
+  jobs {
+    bigint id PK
+    text title
+    text company
+    text snippet
+    text area
+    text area_rule
+    text role_canonical
+    work_mode work_mode
+    contract_type contract
+    seniority_level seniority
+    numeric salary_min
+    numeric salary_max
+    salary_period salary_period
+    text salary_text
+    text city
+    char state
+    text region
+    text location_text
+    text url
+    timestamptz published_at
+    date_precision date_precision
+    text_array sources
+    text dedup_key
+    timestamptz first_seen_at
+    timestamptz updated_at
+  }
+  raw_jobs {
+    bigint id PK
+    text source UK
+    text source_job_id UK
+    jsonb payload
+    text search_area
+    search_scope search_scope
+    timestamptz first_seen_at
+    timestamptz last_seen_at
+    timestamptz normalized_at
+    bigint job_id FK
+    discard_reason discard_reason
+  }
+  collector_runs {
+    bigint id PK
+    text batch_id
+    text source
+    timestamptz started_at
+    timestamptz finished_at
+    int jobs_read
+    int jobs_new
+    int queries_failed
+    run_status status
+    text error
+  }
+</pre>
+    </div>
+    <figcaption><b>O bruto e a vaga ficam separados.</b> A vaga guarda só o trecho (até 300 caracteres), a região e qual regra decidiu a área; a bruta guarda o que a fonte mandou, o escopo da busca e quando foi normalizada pela última vez. DDL literal em DOC-05. RLS ligado sem policy: os papéis públicos do Supabase não leem nada.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ SITE ============ -->
+<section id="site">
+  <h2>Site e acesso</h2>
+  <div class="duas">
+    <div>
+      <h3>Filtros</h3>
+      <ul class="lista">
+        <li><b>Região:</b> várias; vale só para as vagas não remotas. Marcar Baixada mostra as presenciais e híbridas da Baixada e as remotas; para tirar as remotas, desmarca-se Remoto na modalidade.</li>
+        <li><b>Área:</b> várias, com a contagem de vagas.</li>
+        <li><b>Modalidade:</b> remoto, presencial, híbrido, não informada.</li>
+        <li><b>Período:</b> 24 horas, 7 dias (padrão) ou 30 dias.</li>
+        <li><b>Contrato:</b> CLT, PJ, estágio, aprendiz, temporário, autônomo, cooperado.</li>
+      </ul>
+      <p>Ordem única: das mais recentes. 50 cards por página.</p>
+    </div>
+    <div>
+      <h3>Card (exemplo)</h3>
+      <div class="card-demo" aria-label="Exemplo de card">
+        <span class="ct">Assistente Administrativo <span class="pill ok">nova</span></span>
+        <span class="cl">Empresa Exemplo</span>
+        <span class="cl">Duque de Caxias/RJ · Baixada Fluminense</span>
+        <span class="cl">Presencial · CLT · Júnior</span>
+        <span class="cl">R$ 2.500 a R$ 3.000 por mês</span>
+        <span class="cl">Atendimento a clientes, organização de documentos e apoio à rotina do escritório...</span>
+        <span class="cl">Administrativo · postada há 2 dias · Gupy, Adzuna</span>
+        <span class="cb">Ver vaga</span>
+      </div>
+      <p>Campo que a vaga não trouxe não aparece. O trecho só existe quando a fonte o entrega na própria busca. A região do exemplo é ilustrativa: a divisão está em aberto (EA-04).</p>
+    </div>
+  </div>
+  <figure>
+    <div class="prancheta">
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e3eef4","primaryBorderColor":"#1d5a7a","primaryTextColor":"#1b2328","lineColor":"#4a5a63","actorBkg":"#e3eef4","actorBorder":"#1d5a7a","fontFamily":"Source Sans 3, Segoe UI, sans-serif","fontSize":"14px"}}}%%
+sequenceDiagram
+  participant P as Pessoa
+  participant M as middleware.ts
+  participant A as Supabase Auth
+  participant S as Servidor do site
+  participant DB as Postgres
+  P->>M: abre qualquer página
+  alt sem sessão
+    M-->>P: /entrar
+    P->>A: pede o link por e-mail
+    A-->>P: link mágico, por SMTP próprio
+    P->>M: volta pelo link
+  end
+  M->>M: e-mail está em ALLOWED_EMAILS?
+  alt fora da lista
+    M-->>P: "Este e-mail não tem acesso."
+  else usuária ou Renan
+    M->>S: segue
+    S->>DB: consulta com os filtros da URL
+    DB-->>S: vagas
+    S-->>P: lista
+  end
+  Note over M,S: /saude só abre para MAINTAINER_EMAIL. Outro e-mail recebe 404
+</pre>
+    </div>
+    <figcaption><b>O e-mail padrão do Supabase não serve.</b> Ele só entrega para o time do projeto e manda 2 por hora (conferido na documentação em 27/11). A usuária precisa de SMTP próprio (EA-03).</figcaption>
+  </figure>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Saúde: cor da fonte</th><th>Quando</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill bad">vermelho</span></td><td>Última passagem com erro ou bloqueio, ou rodando há mais de 2 horas</td></tr>
+        <tr><td><span class="pill wait">amarelo</span></td><td>3 passagens seguidas sem vaga nova, ou algum termo com erro na última</td></tr>
+        <tr><td><span class="pill ok">verde</span></td><td>O resto</td></tr>
+        <tr><td><span class="pill todo">cinza</span></td><td>Pulada hoje (Adzuna em dia sem rodada)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Duas faixas vermelhas: sem nenhuma rodada em 36 horas (o GitHub pode ter desligado o agendamento); e vagas coletadas há mais de 36 horas que não chegaram à lista (a classificação parou). A página também mostra quantas vagas esperam classificação e a hora da última.</p>
+</section>
+
+<!-- ============ OPERACAO ============ -->
+<section id="operacao">
+  <h2>Operação</h2>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Workflow</th><th>Quando</th><th>O que faz</th><th>Situação</th></tr></thead>
+      <tbody>
+        <tr><td><code>testes</code></td><td>A cada push</td><td>pytest e busca de segredos no repositório público</td><td><span class="pill ok">pronto</span></td></tr>
+        <tr><td><code>coletar</code></td><td>Todo dia 06:17 e à mão</td><td>Um job: as fontes em sequência, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill wait">escrito; falta o repositório</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Risco de plataforma</th><th>Fato conferido em 27/11</th><th>O que fazemos</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub desliga o cron</td><td>Em repositório público, após 60 dias sem atividade</td><td>Faixa vermelha na saúde; reativar em Actions</td></tr>
+        <tr><td>Supabase pausa o projeto</td><td>Projeto gratuito pausa após 1 semana sem atividade</td><td>A rodada diária grava no banco; observar (EA-11)</td></tr>
+        <tr><td>Banco cheio</td><td>500 MB no plano gratuito</td><td>Tamanho na saúde; retenção (EA-09)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ REPOSITORIO ============ -->
+<section id="repositorio">
+  <h2>Repositório</h2>
+  <div class="legenda"><span class="pill ok">verde</span> existe <span class="pill todo">cinza</span> a fazer</div>
+<pre class="tree">buscador-vagas/
+├── <span class="f">regras de trabalho do projeto</span>                 <span class="p"># regras de trabalho; aponta para documentacao/</span>
+├── documentacao/
+│   ├── <span class="f">00-roadmap.md</span>         <span class="p"># índice e RETOMAR AQUI</span>
+│   ├── <span class="f">DOC-01 a DOC-09</span>       <span class="p"># escopo, glossário, dados, arquitetura, banco, segurança, operação, plano, pendências</span>
+│   ├── <span class="f">SP-01 a SP-05</span>         <span class="p"># coleta, fontes, normalização, deduplicação, site</span>
+│   ├── <span class="f">arquitetura.html</span>      <span class="p"># este artefato</span>
+│   └── <span class="f">historico/</span>            <span class="p"># o desenho inicial e as revisões técnicas</span>
+├── collector/
+│   ├── <span class="f">models.py  http.py  config.py  store.py  run.py  migrate.py  env.py</span>  <span class="p"># pela SP-01</span>
+│   ├── sources/              <span class="p"># registro pronto; fontes a fazer</span>
+│   ├── <span class="p">normalize/  dedup.py  reprocess.py</span>
+│   ├── <span class="f">segredos.py</span>           <span class="p"># busca de segredos (DOC-06)</span>
+│   └── tests/<span class="f">test_coleta.py  test_banco.py  test_arquitetura.py  test_segredos.py</span>
+├── db/migrations/<span class="f">001_inicial.sql  002_db_size_sem_anon.sql</span>   <span class="p"># aplicadas no Supabase</span>
+├── config/<span class="f">buscas.yaml  areas.yaml</span>  <span class="p">cargos.yaml  regioes-rj.yaml  palavras.yaml</span>
+├── <span class="p">web/</span>
+└── .github/workflows/<span class="f">testes.yml  coletar.yml</span></pre>
+</section>
+
+<!-- ============ DECISOES ============ -->
+<section id="decisoes">
+  <h2>Decisões</h2>
+  <p>Registro completo em DOC-04, com a frase do Renan em cada uma. Nenhuma proposta em aberto.</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>AD</th><th>Decisão</th><th>Quem</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="num">01 a 03</td><td>Sem IA; infraestrutura gratuita; Python e Next.js</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">04</td><td>Banco e login no Supabase</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">05, 06</td><td>Banco como única fronteira; fonte isolada</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">07</td><td>Uma rodada por dia; Adzuna a cada 2 dias</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">08</td><td>Busca ampla por área</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">09</td><td>Sem teto de vagas</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">10</td><td>Sem página de vaga; card com resumo, trecho e link</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">11</td><td>Cinco filtros; card cheio; só das mais recentes</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">12, 13</td><td>Telegram adiado; repositório público</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">14</td><td>Link mágico para dois e-mails; saúde só do Renan</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">15</td><td>Presencial e híbrida só no RJ; remota do Brasil; região escolhida no site</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">16</td><td>Dicionário de cargos em arquivo versionado</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">17</td><td>A vaga é recalculada do bruto e atualizada no lugar</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">18</td><td>Repetir 429, 403, 5xx e rede; erro encerra só a busca</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">19</td><td>Vaga sem empresa não se junta entre fontes</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">20</td><td>Campo ausente nunca se estima</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">21</td><td>Cada fonte em job próprio (proposta técnica): fica um job só, fontes em sequência</td><td>Renan</td><td><span class="pill bad">recusada</span></td></tr>
+        <tr><td class="num">22</td><td>Região filtra só as não remotas</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">23</td><td>Modalidade não informada conta como não remota</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">24</td><td>Adzuna com 1 página; fonte sem ordem por data lê até o teto</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">25</td><td>Remota pelo filtro da fonte conta como remota</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ DOCUMENTACAO ============ -->
+<section id="documentacao">
+  <h2>Documentos</h2>
+  <p>Documentação antes de código, no padrão ouro do Lavra: o conteúdo de autoridade mora em <code>documentacao/</code>; o vault indexa e liga; este artefato desenha e é por onde o Renan acompanha.</p>
+  <div class="tabela">
+    <table>
+      <thead><tr><th>Id</th><th>Rege</th><th>Versão</th></tr></thead>
+      <tbody>
+        <tr><td>00</td><td>Índice e RETOMAR AQUI</td><td class="num">0.5</td></tr>
+        <tr><td>DOC-01</td><td>Escopo e jornada</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-02</td><td>Glossário</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-09</td><td>Pendências</td><td class="num">viva</td></tr>
+        <tr><td>SP-01</td><td>Coleta: contrato, passagem da fonte, cliente HTTP</td><td class="num">1.1</td></tr>
+        <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.0</td></tr>
+        <tr><td>SP-03</td><td>Normalização</td><td class="num">1.0</td></tr>
+        <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.0</td></tr>
+        <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Ao fechar cada tarefa</h3>
+  <ol class="lista">
+    <li>Atualizar este artefato e republicar.</li>
+    <li>Atualizar o RETOMAR AQUI e a spec que mudou.</li>
+    <li>Reescrever o ESTADO do projeto no vault.</li>
+    <li>Decisão nova vira AD no DOC-04 e nota no vault; commitar o vault.</li>
+  </ol>
+</section>
+</main>
+</div>

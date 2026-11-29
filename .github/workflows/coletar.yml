@@ -1,0 +1,45 @@
+# A rodada diária (DOC-07 §2): um job, as fontes em sequência e a classificação no fim.
+name: coletar
+
+on:
+  schedule:
+    - cron: "17 9 * * *"          # 06:17 de Brasília [EM ABERTO: EA-08]
+  workflow_dispatch:
+    inputs:
+      fonte_de_teste:
+        description: "Rodar só a fonte de teste (3 vagas fixas, sem rede; aceite da onda 1)"
+        type: boolean
+        default: false
+
+concurrency:                       # CQ-07-01: duas rodadas nunca juntas
+  group: coletar
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      FONTE_DE_TESTE: ${{ inputs.fonte_de_teste }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+
+      - name: fontes
+        timeout-minutes: 240        # abaixo do job, para sobrar tempo à classificação
+        run: |
+          if [ "$FONTE_DE_TESTE" = "true" ]; then
+            python -m collector.run --batch "$GITHUB_RUN_ID" --fonte-de-teste
+          else
+            python -m collector.run --batch "$GITHUB_RUN_ID"
+          fi
+
+      - name: normalizar
+        # CQ-07-02: roda mesmo se o passo fontes falhou ou estourou o tempo.
+        # Até a normalização existir (onda 2, T2.4), o passo é pulado.
+        if: always() && hashFiles('collector/normalize/run.py') != ''
+        run: python -m collector.normalize
