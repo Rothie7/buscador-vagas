@@ -12,10 +12,10 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 ## RETOMAR AQUI (29/11/2026)
 
 - **Onda 0 fechada** (documentação v1.0, aprovada pelo Renan em 29/11).
-- **Onda 1:** T1.1, T1.2 e T1.4 prontas. T1.3 escrita e conferida localmente (`coletar.yml`; fonte de teste `collector/sources/teste.py`, só com `--fonte-de-teste`; busca de segredos `collector/segredos.py` no `testes.yml`). Rodada local da fonte de teste: 3 novas, `ok`; linhas apagadas depois. Suíte: 87 verdes, 11 contra o banco real em transação desfeita.
+- **Onda 1 fechada** (29/11): repositório público https://github.com/Rothie7/buscador-vagas; segredo `DATABASE_URL` gravado; `coletar` rodado à mão com a fonte de teste (execução 46318413795): linha `ok`, `jobs_new = 3`, 3 linhas em `raw_jobs`; linhas da fonte de teste apagadas. `testes` verde no GitHub. Suíte local: 87 verdes.
 - **Mudanças de documento na onda:** DOC-05 v1.1 (CQ-05-10); SP-01 v1.1 (vaga M neutra); DOC-06 v1.1 (exemplos de CQ-06-05 descritos; sabotagem com 10 dígitos).
-- **Falta para o aceite da onda 1:** repositório público no GitHub com o segredo `DATABASE_URL`; primeiro commit; `coletar` à mão com `fonte_de_teste` marcada; conferir 1 linha `ok` com `jobs_new = 3` e 3 linhas em `raw_jobs`; apagar as linhas da fonte de teste.
-- **Depende do Renan:** repositório público; chave da Adzuna; pendências dele em DOC-09 (EA-02 a EA-10). Repositório local sem commit.
+- **Próximo: onda 2** (Gupy e Adzuna gravam vagas normalizadas e deduplicadas). T2.1 (redescobrir o endpoint da Gupy, EA-01) e T2.4 (normalização) não dependem de ninguém; T2.3 precisa da chave da Adzuna; `regioes-rj.yaml` precisa da EA-04.
+- **Depende do Renan:** chave da Adzuna; EA-04 (regiões) e EA-05 (catálogo) com a usuária; demais pendências em DOC-09.
 
 ## Princípios
 
@@ -39,7 +39,7 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 | SP-03 | Normalização | DOC-03 | 1.0 | aprovado |
 | SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.0 | aprovado |
 | SP-05 | Interface do site | DOC-03, DOC-06 | 1.0 | aprovado |
-| arquitetura.html | O artefato central: | todos | 7 | publicado |
+| arquitetura.html | O artefato central: | todos | 8 | publicado |
 
 Histórico em `historico/`: o desenho inicial, a cópia que estava no Desktop e os resumos das três revisões técnicas.
 

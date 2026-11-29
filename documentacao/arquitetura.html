@@ -139,12 +139,12 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 7</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 8</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
     <span>Atualizado em <b>29/11/2026</b></span>
-    <span>Repositório <b class="mono">Desktop\buscador-vagas</b></span>
+    <span>Repositório <b class="mono">github.com/Rothie7/buscador-vagas</b> (público)</span>
     <span>Hub no Obsidian <b class="mono">CEREBRO\projetos\buscador-vagas.md</b></span>
   </div>
 </header>
@@ -155,23 +155,23 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). A T1.3 está escrita e conferida localmente: workflow <code>coletar</code>, fonte de teste e busca de segredos. 87 testes verdes. Falta só o aceite da onda 1: a primeira rodada no GitHub Actions.</p>
+      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11: a primeira rodada no GitHub Actions, com a fonte de teste, gravou 3 vagas no Supabase. 87 testes verdes.</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
       <ol>
         <li>Responder as perguntas abertas que são dele.</li>
-        <li>Criar o repositório público no GitHub, com o segredo <code>DATABASE_URL</code>, e a chave da Adzuna. O projeto no Supabase já existe.</li>
+        <li>Criar a chave da Adzuna (developer.adzuna.com).</li>
       </ol>
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Com o repositório público e o segredo <code>DATABASE_URL</code>: primeiro commit, rodar <code>coletar</code> à mão com a fonte de teste (aceite da onda 1). Depois, onda 2: Gupy e Adzuna.</p>
+      <p>Onda 2: redescobrir o endpoint da Gupy (EA-01) e escrever a normalização; a Adzuna entra quando a chave existir.</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
-    <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill wait">em curso</span><span class="d">T1.1, T1.2 e T1.4 prontas; T1.3 escrita, falta rodá-la no GitHub (precisa do repositório público).</span></div>
+    <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
     <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Adzuna gravam vagas normalizadas e deduplicadas</span><span class="pill todo">a fazer</span><span class="d">O endpoint da Gupy do desenho inicial responde 404 (EA-01).</span></div>
     <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
@@ -182,6 +182,14 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 8 (29/11): onda 1 aceita</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Repositório público no GitHub (Rothie7/buscador-vagas), com o segredo do banco. Antes do envio, conferido que nenhum dado pessoal, senha ou id do Supabase está nos arquivos.</li>
+      <li>Primeira rodada no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas, número da execução gravado como lote. As linhas de teste foram apagadas depois.</li>
+      <li>Workflows nas versões das ações que usam Node 24.</li>
+    </ul>
+  </div>
   <h3>Versão 7 (29/11): onda 1 pronta para o aceite</h3>
   <div class="mudou">
     <ul class="lista">
@@ -666,7 +674,7 @@ sequenceDiagram
       <thead><tr><th>Workflow</th><th>Quando</th><th>O que faz</th><th>Situação</th></tr></thead>
       <tbody>
         <tr><td><code>testes</code></td><td>A cada push</td><td>pytest e busca de segredos no repositório público</td><td><span class="pill ok">pronto</span></td></tr>
-        <tr><td><code>coletar</code></td><td>Todo dia 06:17 e à mão</td><td>Um job: as fontes em sequência, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill wait">escrito; falta o repositório</span></td></tr>
+        <tr><td><code>coletar</code></td><td>Todo dia 06:17 e à mão</td><td>Um job: as fontes em sequência, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
       </tbody>
     </table>
   </div>
