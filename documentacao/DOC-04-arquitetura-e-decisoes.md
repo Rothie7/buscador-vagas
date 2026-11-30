@@ -1,10 +1,10 @@
 # DOC-04 - Arquitetura e decisões
 Projeto: buscador-vagas
-Versão: 1.3 (aprovada)
+Versão: 1.4 (aprovada)
 Data: 2026-11-28
 Papel: o esqueleto do sistema e o registro das decisões que o código não pode reabrir.
 Consumidores: quem monta a estrutura do repositório; quem codifica qualquer módulo; o Renan, que decide.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): AD-26 (a Adzuna sai, a Jooble entra na onda 2); AD-07 e AD-24 anotadas. v1.2 (2026-11-30, Renan): AD-27 (botão Copiar e visual aprovado). v1.3 (2026-11-30, Renan): AD-28 (a usuária na equipe do Supabase, no lugar do SMTP próprio).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): AD-26 (a Adzuna sai, a Jooble entra na onda 2); AD-07 e AD-24 anotadas. v1.2 (2026-11-30, Renan): AD-27 (botão Copiar e visual aprovado). v1.3 (2026-11-30, Renan): AD-28 (a usuária na equipe do Supabase, no lugar do SMTP próprio). v1.4 (2026-11-30, Renan): AD-29 (login com e-mail e senha).
 Aprovação: documento aprovado pelo Renan em 2026-11-29 («documentação aprovada»); AD `decidida` vale; AD `proposta` NÃO autoriza implementação até o Renan aprovar.
 Deriva de: DOC-01; desenho inicial (`historico/desenho-inicial-2026-11-27.md`); nota `CEREBRO\memoria\projetos\project-buscador-vagas.md`; `historico/revisao-tecnica-1-codigo-2026-11-27.md`; `historico/revisao-tecnica-2-documentacao-2026-11-28.md`.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -101,6 +101,7 @@ buscador-vagas/
 | AD-26 | decidida | 29/11, Renan | A Adzuna sai do projeto; a Jooble entra na onda 2 no lugar dela, com 1 página por termo e só escopo `rj`, dentro do limite de 100 pedidos por dia | «Adzuna não tem plano free precisamos de outra opção» (AD-02: infraestrutura gratuita); a Jooble mandou a chave com «limite padrão de 100 solicitações por dia» |
 | AD-27 | decidida | 30/11, Renan | Botão Copiar em cada card: copia o texto da vaga para colar na IA da usuária (SP-05 §5.1); e o visual aprovado (violeta, logo do Lavra) | proposta técnica na prancheta visual, aprovada: «pode aplicar no site com o botão copiar» |
 | AD-28 | decidida | 30/11, Renan | A usuária entra na equipe do projeto no Supabase, e o link mágico dela sai pelo e-mail padrão, sem SMTP próprio | «vamos colocá-la como membro da equipe»; a equipe técnica recomendou o Gmail porque ela passa a ver o painel; limite de 2 e-mails por hora para o projeto |
+| AD-29 | decidida | 30/11, Renan | Login com e-mail e senha no lugar do link mágico (a parte do login da AD-14 cai); as senhas são definidas pelo Renan, os dois usuários seguem criados à mão e o cadastro aberto segue desligado | o link mágico falhou para a usuária mesmo depois dos consertos: «não funcionou, melhor um login comum com usuário e senha simples» |
 
 ## 7. Requisitos não funcionais
 

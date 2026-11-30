@@ -152,9 +152,15 @@ describe("cláusulas", () => {
     expect(pagina).toMatch(/target="_blank" rel="noopener noreferrer"/);
   });
 
-  it("CQ-06-02: o login não cria usuário", () => {
+  it("CQ-06-02 e AD-29: login com senha, sem cadastro e sem link mágico", () => {
     const entrar = CODIGO.find((c) => c.p.endsWith(join("entrar", "page.tsx")))!.t;
-    expect(entrar).toContain("shouldCreateUser: false");
+    expect(entrar).toContain("signInWithPassword");
+    expect(CODIGO.some((c) => /\.signUp\(|signInWithOtp/.test(c.t))).toBe(false);
+  });
+
+  it("CQ-SP05-01: um erro só para e-mail desconhecido e senha errada", () => {
+    const entrar = CODIGO.find((c) => c.p.endsWith(join("entrar", "page.tsx")))!.t;
+    expect(entrar.match(/\/entrar\?erro=/g)?.length).toBe(1);
   });
 });
 

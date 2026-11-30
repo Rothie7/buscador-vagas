@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.4 (aprovada)
+Versão: 1.5 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária). v1.5 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29); o link mágico sai.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -25,17 +25,16 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 
 ## 3. Entrar
 
+Login com e-mail e senha (AD-29).
+
 | Elemento | Texto literal |
 |---|---|
 | Título | Buscador de Vagas |
-| Campo | E-mail |
-| Botão | Enviar link de acesso |
-| Depois de enviar | Se este e-mail tiver acesso, o link chega em alguns minutos. Confira também o spam. |
-| Link expirado ou usado | Este link não vale mais. Peça outro. |
+| Campos | E-mail; Senha |
+| Botão | Entrar |
+| E-mail ou senha errados | E-mail ou senha incorretos. |
 
-**O link do e-mail (30/11/2026).** O pedido do link usa o fluxo implícito: a sessão vem no próprio link (`/auth/fragmento#access_token=…`), e o link funciona em qualquer aparelho e navegador, e não só naquele em que foi pedido (a usuária recebia «Este link não vale mais» ao abrir em outro). O antivírus de e-mail que «clica» nos links ainda pode gastá-lo; a defesa contra isso, uma página com botão (`/auth/confirmar`, já no site), precisa mudar o modelo do e-mail, e o Supabase só permite isso com SMTP próprio (o plano grátis com o e-mail padrão recusa).
-
-- **CQ-SP05-01** A tela de entrar NÃO DEVE dizer se o e-mail está ou não na lista de acesso.
+- **CQ-SP05-01** A tela de entrar NÃO DEVE dizer se o e-mail existe ou está na lista de acesso: o erro é o mesmo para e-mail desconhecido e senha errada.
 - **CQ-SP05-02** E-mail fora da lista de acesso que chegue a ter sessão DEVE receber «Este e-mail não tem acesso.» e nenhum dado.
 
 ## 4. Lista de vagas

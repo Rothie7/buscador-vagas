@@ -65,9 +65,9 @@ export const FONTES: Record<string, string> = {
 export const TEXTO = {
   titulo: "Buscador de Vagas",
   campoEmail: "E-mail",
-  botaoEntrar: "Enviar link de acesso",
-  depoisDeEnviar: "Se este e-mail tiver acesso, o link chega em alguns minutos. Confira também o spam.",
-  linkInvalido: "Este link não vale mais. Peça outro.",
+  campoSenha: "Senha",
+  botaoEntrar: "Entrar",
+  erroLogin: "E-mail ou senha incorretos.",
   semAcesso: "Este e-mail não tem acesso.",
   semResultado: "Nenhuma vaga com esses filtros. Tente outro período ou mais regiões.",
   bancoVazio: "Ainda não há vagas. A primeira busca roda no próximo horário agendado.",

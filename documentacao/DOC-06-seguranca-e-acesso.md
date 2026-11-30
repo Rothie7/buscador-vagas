@@ -1,10 +1,10 @@
 # DOC-06 - Segurança e acesso
 Projeto: buscador-vagas
-Versão: 1.2 (aprovada)
+Versão: 1.3 (aprovada)
 Data: 2026-11-28
 Papel: quem entra, como entra, onde ficam os segredos e que dado pessoal o sistema guarda.
 Consumidores: quem codifica o login e o `middleware.ts`; quem configura o GitHub, a Vercel e o Supabase.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; acesso de AD-14; limite do e-mail padrão do Supabase conferido em 27/11. v0.2 (2026-11-28, Renan): exemplos gravados anonimizados; a busca de segredos procura e-mail e telefone com padrão preciso; o que o site lê. v0.3 (2026-11-28, Renan): telefone só com separador e teste dos padrões (CQ-06-05); tamanho do banco por função; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.3): os exemplos que casam em CQ-06-05 passam a ser descritos, e não escritos, porque a busca de CQ-06-01 os achava no próprio documento; a sabotagem usa um número de 10 dígitos; o JWT exige as três partes, porque o link das vagas da Gupy leva um base64 de JSON que também começa com `eyJ` (T2.1). v1.2 (2026-11-30, Renan): §3: a usuária na equipe do Supabase (AD-28), sem SMTP próprio.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; acesso de AD-14; limite do e-mail padrão do Supabase conferido em 27/11. v0.2 (2026-11-28, Renan): exemplos gravados anonimizados; a busca de segredos procura e-mail e telefone com padrão preciso; o que o site lê. v0.3 (2026-11-28, Renan): telefone só com separador e teste dos padrões (CQ-06-05); tamanho do banco por função; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.3): os exemplos que casam em CQ-06-05 passam a ser descritos, e não escritos, porque a busca de CQ-06-01 os achava no próprio documento; a sabotagem usa um número de 10 dígitos; o JWT exige as três partes, porque o link das vagas da Gupy leva um base64 de JSON que também começa com `eyJ` (T2.1). v1.2 (2026-11-30, Renan): §3: a usuária na equipe do Supabase (AD-28), sem SMTP próprio. v1.3 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-04 (AD-04, AD-13, AD-14); documentação do Supabase Auth.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -29,7 +29,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 | Passo | O que acontece |
 |---|---|
 | 1 | O `middleware.ts` recebe todo pedido; sem sessão, manda para `/entrar` |
-| 2 | Em `/entrar`, o e-mail vai ao Supabase Auth, que manda o link mágico |
+| 2 | Em `/entrar`, e-mail e senha vão ao Supabase Auth, que devolve a sessão (AD-29) |
 | 3 | Com sessão, o `middleware.ts` confere o e-mail contra `ALLOWED_EMAILS` |
 | 4 | Fora da lista: «Este e-mail não tem acesso.» e nenhum dado |
 | 5 | `/saude` confere também `MAINTAINER_EMAIL`; outro e-mail recebe 404 |
@@ -37,7 +37,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 - **CQ-06-02** O cadastro aberto do Supabase Auth DEVE estar desligado («Allow new users to sign up» desligado); os dois usuários são criados à mão no painel.
 - **CQ-06-03** A autorização DEVE acontecer no servidor (middleware e consulta), e não por esconder elementos da tela.
 
-**E-mail do link mágico.** O e-mail padrão do Supabase «will refuse to deliver messages to addresses that are not part of the project's team» e manda 2 mensagens por hora (supabase.com/docs/guides/auth/auth-smtp, conferido 27/11). Em 30/11 o Renan pôs a usuária na equipe do projeto (AD-28), e o e-mail padrão passou a entregar para ela; o limite de 2 por hora vale para o projeto inteiro. Ela passa a ver o painel do Supabase com o papel dado no convite. Se o limite incomodar, a saída é SMTP próprio (Gmail com senha de app).
+**Senhas (AD-29, 30/11/2026).** O login é com e-mail e senha, e não mais com link mágico. As senhas são definidas pelo Renan e gravadas no Supabase Auth pela chave de serviço; nenhuma senha fica no repositório. Erro de login diz só «E-mail ou senha incorretos.», sem revelar se o e-mail existe. O Supabase limita as tentativas seguidas.
 
 ## 4. Variáveis
 
