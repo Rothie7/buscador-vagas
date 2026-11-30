@@ -12,7 +12,7 @@ import pytest
 from collector import dedup
 from collector.models import Extracted
 from collector.normalize.dicts import load_dicts
-from collector.normalize.run import RawRow, process
+from collector.normalize.run import RawRow, RecentJob, process
 
 DADOS = Path(__file__).parent / "dados"
 D = load_dicts(DADOS)
@@ -33,7 +33,7 @@ EXTRACTORS = {s: (fake_extract, False) for s in ("gupy", "adzuna", "jooble")}
 
 
 class MemRepo:
-    """Segue o contrato de NormRepo (collector/normalize/run.py)."""
+    """Segue o contrato de NormRepo (collector/normalize/run.py): leitura do lote e gravação em lote."""
 
     def __init__(self):
         self.raws: dict[int, dict] = {}
@@ -66,31 +66,28 @@ class MemRepo:
                 if all_rows or r["normalized"] is None or r["normalized"] < r["last"]]
         return [self._row(r) for r in rows if only_ids is None or r["id"] in only_ids]
 
-    def candidates(self, key, source, days):
-        return [(jid, j["title"]) for jid, j in sorted(self.jobs.items())
-                if j["dedup_key"] == key and j["first_seen_at"] >= self.t - timedelta(days=days)
-                and not any(r["job_id"] == jid and r["source"] == source for r in self.raws.values())]
+    def recent_jobs(self, days):
+        return [RecentJob(jid, j["dedup_key"], j["title"],
+                          frozenset(r["source"] for r in self.raws.values() if r["job_id"] == jid))
+                for jid, j in sorted(self.jobs.items()) if j["first_seen_at"] >= self.t - timedelta(days=days)]
 
-    def linked(self, job_id):
-        return [self._row(r) for r in self.raws.values() if r["job_id"] == job_id]
+    def linked_rows(self, job_ids, exclude_raw_ids):
+        return [self._row(r) for r in self.raws.values() if r["job_id"] in job_ids and r["id"] not in exclude_raw_ids]
 
-    def insert_job(self, fields):
-        jid = self.next_job
-        self.next_job += 1
-        self.jobs[jid] = dict(fields, first_seen_at=self.tick())
-        return jid
-
-    def update_job(self, job_id, fields):
-        self.jobs[job_id].update(fields)
-
-    def delete_job(self, job_id):
-        del self.jobs[job_id]
-
-    def mark(self, raw_id, job_id, discard_reason):
-        self.raws[raw_id].update(job_id=job_id, discard=discard_reason, normalized=self.tick())
-
-    def commit(self):
-        pass
+    def apply(self, new_jobs, updates, deletes, marks):
+        ids = {}
+        for ref, fields in new_jobs.items():
+            jid = self.next_job
+            self.next_job += 1
+            self.jobs[jid] = dict(fields, first_seen_at=self.tick())
+            ids[ref] = jid
+        for raw_id, ref, reason in marks:
+            self.raws[raw_id].update(job_id=ids.get(ref, ref) if ref is not None else None, discard=reason,
+                                     normalized=self.tick())
+        for jid, fields in updates.items():
+            self.jobs[jid].update(fields)
+        for jid in deletes:
+            del self.jobs[jid]
 
 
 def run(repo, d=D, all_rows=False):
@@ -265,3 +262,22 @@ def test_ex11_duas_fontes_sem_empresa_nao_se_juntam():
     repo.add_raw("jooble", AA(company=None))
     run(repo)
     assert len(repo.jobs) == 2
+
+def test_o_resultado_nao_depende_do_tamanho_do_lote():
+    """A mesma sequência de brutas dá as mesmas vagas com lote de 1 e de 500 (a ordem das brutas manda)."""
+    def montar():
+        repo = MemRepo()
+        repo.add_raw("gupy", AA(url="https://gupy/1", text_for_rules="Remuneração a partir de R$ 1.800"))
+        repo.add_raw("adzuna", AA(url="https://adzuna/1", text_for_rules="Salário até R$ 1.500"))
+        repo.add_raw("jooble", AA(company=None))
+        repo.add_raw("adzuna", {"title": "Vendedor Interno"})
+        repo.add_raw("gupy", {"title": "Vendedor Externo"})
+        repo.add_raw("gupy", AA(city="São Paulo", state_uf="SP"))
+        return repo
+
+    um, quinhentos = montar(), montar()
+    process(um, D, EXTRACTORS, chunk=1)
+    process(quinhentos, D, EXTRACTORS, chunk=500)
+    tirar = lambda jobs: sorted((tuple(sorted((k, str(v)) for k, v in j.items() if k != "first_seen_at")) for j in jobs.values()))
+    assert tirar(um.jobs) == tirar(quinhentos.jobs)
+    assert [r["job_id"] for r in um.raws.values()] == [r["job_id"] for r in quinhentos.raws.values()]

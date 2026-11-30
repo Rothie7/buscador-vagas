@@ -1,10 +1,10 @@
 # SP-04 - Deduplicação e gravação da vaga
 Projeto: buscador-vagas
-Versão: 1.1 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: especificar em que vaga cada vaga bruta normalizada entra, quem cria e atualiza a linha de `jobs`, e o que a vaga mostra quando tem mais de uma fonte.
 Consumidores: quem codifica `collector/dedup.py`; quem escreve os testes.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): esta spec passa a ser a única que grava `jobs`; a vaga é recalculada do conjunto das suas brutas; vagas já criadas nunca se juntam; regra para empresa e cidade nulas. v0.3 (2026-11-28, Renan): a vaga é montada por grupos de campos, cada grupo de uma bruta só (CQ-SP04-07); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.5): 11º exemplo (duas fontes sem empresa) e a sabotagem da D3 apontada para ele: no 3º exemplo a sabotagem não pegava.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): esta spec passa a ser a única que grava `jobs`; a vaga é recalculada do conjunto das suas brutas; vagas já criadas nunca se juntam; regra para empresa e cidade nulas. v0.3 (2026-11-28, Renan): a vaga é montada por grupos de campos, cada grupo de uma bruta só (CQ-SP04-07); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.5): 11º exemplo (duas fontes sem empresa) e a sabotagem da D3 apontada para ele: no 3º exemplo a sabotagem não pegava. v1.2 (2026-11-30): gravação em lote, a pedido do Renan («pode acelerar»): de cerca de 0,8 s para menos de 0,01 s por bruta.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização, Dedup); DOC-03; DOC-04 (AD-17, AD-19); revisão técnica 2, item 2.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -48,6 +48,8 @@ Cada bruta ligada tem o seu resultado de SP-03. Os campos que dependem uns dos o
 | atualização | `updated_at` | `now()` |
 
 Grupo sem nenhuma bruta que o preencha fica com os valores da bruta de maior prioridade (nulo ou reserva). Empate de prioridade: a bruta com o menor `first_seen_at`; empate, o menor `id`.
+
+**Em lote (30/11/2026).** A gravação lê de uma vez o que um lote de até 500 brutas precisa (as vagas dos últimos 30 dias com as fontes de cada uma, e as brutas já ligadas às vagas tocadas), decide em memória na ordem das brutas e grava o lote numa transação. As regras D1 a D9 não mudam, e o resultado não depende do tamanho do lote (teste com lote de 1 e de 500). Duas gravações ao mesmo tempo NÃO DEVEM rodar: o `concurrency` do `coletar` (CQ-07-01) garante isso no GitHub; rodar o passo à mão com uma rodada em andamento cria vagas repetidas (aconteceu em 30/11: 205 vagas órfãs, apagadas).
 
 ## 4. Prioridade das fontes para o link
 

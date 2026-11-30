@@ -1,6 +1,9 @@
 """O passo `normalizar` da rodada (SP-03 §2 e SP-04 §2): cada vaga bruta pendente vira vaga ou descarte,
 e a vaga é recalculada de todas as suas brutas. Só aqui se escreve em `jobs` (CQ-SP04-05).
 
+Em lotes: lê de uma vez o que o lote precisa, decide em memória na ordem das brutas (D1 a D9, as mesmas
+regras de antes) e grava o lote numa transação. Uma falha no meio não desfaz os lotes anteriores.
+
 Uso: python -m collector.normalize     (as pendentes)
      python -m collector.reprocess     (todas)
 """
@@ -8,11 +11,12 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Callable, Mapping, Protocol
 
-from collector.dedup import JOB_FIELDS, Linked, dedup_key, merge, pick_candidate
+from collector.dedup import JOB_FIELDS, WINDOW_DAYS, Linked, dedup_key, merge, pick_candidate
 from collector.models import Extracted
 from collector.normalize.dicts import Dicts, load_dicts
 from collector.normalize.pipeline import Discard, Normalized, normalize_raw
@@ -21,6 +25,8 @@ log = logging.getLogger("collector.normalize")
 
 # fonte -> (extract do payload, REMOTO_POR_FILTRO)
 Extractors = Mapping[str, tuple[Callable[[dict], Extracted], bool]]
+CHUNK = 500
+NEW = 10**12        # referência provisória de vaga nova no lote: sempre maior que um id real (D6 prefere o menor)
 
 
 @dataclass(frozen=True)
@@ -35,15 +41,23 @@ class RawRow:
     job_id: int | None
 
 
+@dataclass(frozen=True)
+class RecentJob:
+    id: int
+    dedup_key: str
+    title: str
+    sources: frozenset[str]      # as fontes das brutas ligadas a ela (D4: sem bruta da mesma fonte)
+
+
 class NormRepo(Protocol):
     def pending(self, all_rows: bool, only_ids: list[int] | None = None) -> list[RawRow]: ...
-    def candidates(self, key: str, source: str, days: int) -> list[tuple[int, str]]: ...
-    def linked(self, job_id: int) -> list[RawRow]: ...
-    def insert_job(self, fields: dict) -> int: ...
-    def update_job(self, job_id: int, fields: dict) -> None: ...
-    def delete_job(self, job_id: int) -> None: ...
-    def mark(self, raw_id: int, job_id: int | None, discard_reason: str | None) -> None: ...
-    def commit(self) -> None: ...
+    def recent_jobs(self, days: int) -> list[RecentJob]: ...
+    def linked_rows(self, job_ids: list[int], exclude_raw_ids: set[int]) -> list[RawRow]: ...
+    def apply(self, new_jobs: dict[int, dict], updates: dict[int, dict], deletes: list[int],
+              marks: list[tuple[int, int | None, str | None]]) -> None:
+        """Grava o lote numa transação: cria as vagas novas (refs provisórias), liga ou descarta as brutas,
+        atualiza as vagas recalculadas e apaga as que ficaram sem bruta."""
+        ...
 
 
 @dataclass
@@ -61,54 +75,81 @@ def normalize_row(row: RawRow, d: Dicts, extractors: Extractors) -> Normalized |
                          row.first_seen_at, row.last_seen_at, d, remoto_por_filtro)
 
 
-def recompute(job_id: int, repo: NormRepo, d: Dicts, extractors: Extractors) -> None:
-    """D9: a vaga é recalculada de todas as brutas ligadas; sem nenhuma, é apagada."""
-    items = []
-    for row in repo.linked(job_id):
-        n = normalize_row(row, d, extractors)
-        if isinstance(n, Normalized):
-            items.append(Linked(row.id, row.source, row.first_seen_at, n))
-    if not items:
-        repo.delete_job(job_id)
-    else:
-        repo.update_job(job_id, merge(items))
-
-
-def process_row(row: RawRow, repo: NormRepo, d: Dicts, extractors: Extractors, s: Summary) -> None:
-    n = normalize_row(row, d, extractors)
-    if isinstance(n, Discard):                                   # D8
-        repo.mark(row.id, None, n.reason)
-        s.discarded[n.reason] = s.discarded.get(n.reason, 0) + 1
-        if row.job_id is not None:
-            recompute(row.job_id, repo, d, extractors)
+def _chunk(rows: list[RawRow], repo: NormRepo, d: Dicts, extractors: Extractors, s: Summary) -> None:
+    norm: dict[int, Normalized | Discard] = {}
+    ok: list[RawRow] = []
+    for r in rows:
+        if r.source not in extractors:
+            log.error("bruta %s: fonte %s sem extract; fica pendente", r.id, r.source)
+            s.failed += 1
+            continue
+        norm[r.id] = normalize_row(r, d, extractors)
+        ok.append(r)
+    if not ok:
         return
-    if row.job_id is not None:                                   # D1: continua na mesma vaga
-        job_id = row.job_id
-        s.linked_existing += 1
-    else:
-        job_id = None
-        if n.company:                                            # D3: sem empresa não procura
-            job_id = pick_candidate(n.title, repo.candidates(dedup_key(n), row.source, 30))   # D4 a D6
-        if job_id is None:                                       # D7
-            job_id = repo.insert_job(merge([Linked(row.id, row.source, row.first_seen_at, n)]))
+
+    index: dict[str, list[dict]] = defaultdict(list)
+    for j in repo.recent_jobs(WINDOW_DAYS):
+        index[j.dedup_key].append({"id": j.id, "title": j.title, "sources": set(j.sources)})
+
+    assign: dict[int, int | None] = {}
+    affected: set[int] = set()
+    novas = 0
+    for r in ok:                                                  # na ordem das brutas, como antes
+        n = norm[r.id]
+        if isinstance(n, Discard):                                # D8
+            assign[r.id] = None
+            s.discarded[n.reason] = s.discarded.get(n.reason, 0) + 1
+            if r.job_id is not None:
+                affected.add(r.job_id)
+            continue
+        if r.job_id is not None:                                  # D1: continua na mesma vaga
+            assign[r.id] = r.job_id
+            affected.add(r.job_id)
+            s.linked_existing += 1
+            continue
+        key = dedup_key(n)
+        ref = None
+        if n.company:                                             # D3: sem empresa não procura
+            cands = [(j["id"], j["title"]) for j in index[key] if r.source not in j["sources"]]   # D4
+            ref = pick_candidate(n.title, cands)                  # D5 e D6
+        if ref is None:                                           # D7
+            ref = NEW + novas
+            novas += 1
+            index[key].append({"id": ref, "title": n.title, "sources": {r.source}})
             s.linked_new_job += 1
         else:
+            next(j for j in index[key] if j["id"] == ref)["sources"].add(r.source)
             s.linked_existing += 1
-    repo.mark(row.id, job_id, None)
-    recompute(job_id, repo, d, extractors)                       # D9
+        assign[r.id] = ref
+        affected.add(ref)
+
+    # D9: cada vaga tocada é recalculada de todas as suas brutas (as do lote e as que já estavam ligadas)
+    pending_ids = {r.id for r in ok}
+    reais = sorted(j for j in affected if j < NEW)
+    items: dict[int, list[Linked]] = defaultdict(list)
+    for r in repo.linked_rows(reais, pending_ids):
+        n = normalize_row(r, d, extractors) if r.source in extractors else None
+        if isinstance(n, Normalized):
+            items[r.job_id].append(Linked(r.id, r.source, r.first_seen_at, n))
+    for r in ok:
+        ref = assign[r.id]
+        if ref is not None:
+            items[ref].append(Linked(r.id, r.source, r.first_seen_at, norm[r.id]))
+
+    new_jobs = {ref: merge(items[ref]) for ref in sorted(affected) if ref >= NEW}
+    updates = {j: merge(items[j]) for j in reais if items[j]}
+    deletes = [j for j in reais if not items[j]]
+    marks = [(r.id, assign[r.id], norm[r.id].reason if isinstance(norm[r.id], Discard) else None) for r in ok]
+    repo.apply(new_jobs, updates, deletes, marks)
 
 
 def process(repo: NormRepo, d: Dicts, extractors: Extractors, all_rows: bool = False,
-            only_ids: list[int] | None = None) -> Summary:
-    s = Summary()
-    for row in repo.pending(all_rows, only_ids):
-        s.read += 1
-        if row.source not in extractors:
-            log.error("bruta %s: fonte %s sem extract; fica pendente", row.id, row.source)
-            s.failed += 1
-            continue
-        process_row(row, repo, d, extractors, s)
-        repo.commit()          # uma bruta por vez: uma falha no meio não desfaz as anteriores
+            only_ids: list[int] | None = None, chunk: int = CHUNK) -> Summary:
+    rows = repo.pending(all_rows, only_ids)
+    s = Summary(read=len(rows))
+    for i in range(0, len(rows), chunk):
+        _chunk(rows[i:i + chunk], repo, d, extractors, s)
     return s
 
 
@@ -134,4 +175,4 @@ def main(all_rows: bool = False) -> int:
     return 1 if s.failed else 0
 
 
-__all__ = ["JOB_FIELDS", "RawRow", "NormRepo", "process", "main"]
+__all__ = ["JOB_FIELDS", "RawRow", "RecentJob", "NormRepo", "process", "main"]
