@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 11</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 12</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
@@ -167,14 +167,14 @@ html { scroll-behavior: smooth; }
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Onda 3: o site (SP-05), com link mágico, lista com filtros e saúde.</p>
+      <p>Ligar o site ao Supabase (chaves, usuários, URLs de retorno), conferir com o Renan rodando localmente, depois pôr na Vercel.</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
     <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill ok">aceita em 29/11</span><span class="d">Só com a Gupy: 116 vagas lidas, 103 na lista, 13 de banco de talentos descartadas, nenhuma presencial de fora do RJ.</span></div>
-    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
+    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill wait">em curso</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
     <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
   </div>
@@ -183,6 +183,15 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 12 (29/11): o site escrito</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Site em Next.js: tela de entrar por link mágico (sem criar usuário), lista com região, área com contagem, modalidade, período e contrato pela URL, card com tudo que a vaga tem, e a saúde com as cores por fonte e as duas faixas vermelhas.</li>
+      <li>Quem não está na lista vê só «Este e-mail não tem acesso.»; a saúde responde 404 para quem não é o Renan. A conferência acontece no servidor, em cada página.</li>
+      <li>Função nova no banco para a saúde contar as vagas esperando classificação (migração 004), fechada para a chave pública.</li>
+      <li>29 testes do site rodam no GitHub a cada envio; o build de produção passa.</li>
+    </ul>
+  </div>
   <h3>Versão 11 (29/11): onda 2 aceita, primeiras vagas reais</h3>
   <div class="mudou">
     <ul class="lista">
@@ -735,7 +744,7 @@ sequenceDiagram
 │   └── tests/<span class="f">test_coleta.py  test_banco.py  test_arquitetura.py  test_segredos.py</span>
 ├── db/migrations/<span class="f">001_inicial.sql  002_db_size_sem_anon.sql</span>   <span class="p"># aplicadas no Supabase</span>
 ├── config/<span class="f">buscas.yaml  areas.yaml</span>  <span class="p">cargos.yaml  regioes-rj.yaml  palavras.yaml</span>
-├── <span class="p">web/</span>
+├── <span class="f">web/</span>                  <span class="p"># o site (Next.js 15): app/, lib/, middleware.ts</span>
 └── .github/workflows/<span class="f">testes.yml  coletar.yml</span></pre>
 </section>
 
@@ -787,7 +796,7 @@ sequenceDiagram
         <tr><td>DOC-02</td><td>Glossário</td><td class="num">1.0</td></tr>
         <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.1</td></tr>
         <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.1</td></tr>
-        <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.2</td></tr>
+        <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.3</td></tr>
         <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.1</td></tr>
         <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.1</td></tr>
         <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.1</td></tr>
@@ -796,7 +805,7 @@ sequenceDiagram
         <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.2</td></tr>
         <tr><td>SP-03</td><td>Normalização</td><td class="num">1.2</td></tr>
         <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.1</td></tr>
-        <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.0</td></tr>
+        <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.1</td></tr>
       </tbody>
     </table>
   </div>

@@ -13,7 +13,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 
 - **Ondas 0, 1 e 2 fechadas.** Onda 2 aceita só com a Gupy (ok do Renan em 29/11; risco de DOC-08 §6): `coletar` no GitHub (execução 46326787817) leu 116 vagas, gravou 103 em `jobs` e descartou 13 de banco de talentos; a consulta do aceite de DOC-08 §4 deu 0. A Gupy fica ligada e roda todo dia às 06:17.
 - **Números da primeira rodada:** 74 presenciais, 14 híbridas, 15 remotas; 88 do RJ com região «Não identificada» (EA-04) e 15 remotas; todas com empresa e trecho, 9 com salário. A normalização levou 90 s para 116 brutas (0,8 s cada, ida e volta ao banco por bruta); medir de novo com o catálogo inteiro (EA-05).
-- **Próximo: onda 3, o site** (SP-05): Next.js na Vercel, link mágico, lista com filtros, saúde. Precisa da EA-03 (SMTP próprio) para o login da usuária; até lá só o Renan entra.
+- **Onda 3 em curso:** site escrito em `web/` (Next.js 15): `middleware.ts`, link mágico sem criar usuário, lista com os filtros pela URL, card, `/saude`; migração 004 (`saude_classificacao()`). 29 testes do site no CI (job `site`), build de produção ok. Falta: chaves de API do Supabase no `web/.env.local`, os dois usuários criados no Supabase Auth com o cadastro aberto desligado (CQ-06-02), as URLs de retorno, rodar e conferir com o Renan; depois Vercel e SMTP (EA-03).
 - **Depende do Renan:** projeto na Vercel; EA-03 (provedor de e-mail); EA-02 (Jooble); EA-04 e EA-05 com a usuária.
 
 ## Princípios
@@ -28,7 +28,7 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 | DOC-02 | Glossário | DOC-01 | 1.0 | aprovado |
 | DOC-03 | Dicionário de dados e arquivos de configuração | DOC-01, DOC-02 | 1.1 | aprovado |
 | DOC-04 | Arquitetura e decisões (AD-01 a AD-26) | DOC-01 | 1.1 | aprovado |
-| DOC-05 | Modelo de dados físico (DDL) | DOC-03 | 1.2 | aprovado |
+| DOC-05 | Modelo de dados físico (DDL) | DOC-03 | 1.3 | aprovado |
 | DOC-06 | Segurança e acesso | DOC-04 | 1.1 | aprovado |
 | DOC-07 | Infraestrutura, configuração e operação | DOC-04, SP-01 | 1.1 | aprovado |
 | DOC-08 | Plano de entrega e aceite, com a matriz | todos | 1.1 | aprovado |
@@ -37,8 +37,8 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 | SP-02 | Fontes e campos extraídos | SP-01 | 1.2 | aprovado |
 | SP-03 | Normalização | DOC-03 | 1.2 | aprovado |
 | SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.1 | aprovado |
-| SP-05 | Interface do site | DOC-03, DOC-06 | 1.0 | aprovado |
-| arquitetura.html | O artefato central: | todos | 11 | publicado |
+| SP-05 | Interface do site | DOC-03, DOC-06 | 1.1 | aprovado |
+| arquitetura.html | O artefato central: | todos | 12 | publicado |
 
 Histórico em `historico/`: o desenho inicial, a cópia que estava no Desktop e os resumos das três revisões técnicas.
 
