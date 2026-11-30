@@ -241,3 +241,15 @@ def test_sp04_passo_normalizar_no_postgres(conn):
     reason = conn.execute("select discard_reason::text from raw_jobs where id = %s", (ids[2],)).fetchone()[0]
     assert reason == "fora_do_rj"
     assert process(repo, load_dicts(Path(__file__).parent / "dados"), ext, only_ids=ids).read == 0  # nada pendente
+
+def test_cq_07_03_horas_desde_qualquer_passagem_ok_ignora_a_de_teste(conn):
+    from collector.store import PostgresStore
+
+    store = PostgresStore(conn=conn)
+    run = store.start_run("teste", "b")
+    store.finish_run(run, 0, 0, 0, "ok", None)
+    antes = store.hours_since_any_ok()
+    assert antes is None or antes > 0.01        # a passagem da fonte de teste não conta
+    run = store.start_run("gupy", "b")
+    store.finish_run(run, 0, 0, 0, "ok", None)
+    assert 0 <= store.hours_since_any_ok() < 0.01

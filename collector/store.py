@@ -35,6 +35,10 @@ class Store(Protocol):
 
     def hours_since_last_ok(self, source: str) -> float | None: ...
 
+    def hours_since_any_ok(self) -> float | None:
+        """Horas desde o início da última passagem ok de qualquer fonte, fora a de teste (CQ-07-03)."""
+        ...
+
     def save_raw(self, job: RawJob, area: str, scope: str, run: Run) -> SaveResult: ...
 
     def finish_run(self, run: Run, read: int, new: int, failed: int, status: str, error: str | None) -> None: ...
@@ -87,6 +91,13 @@ class PostgresStore:
             "select extract(epoch from clock_timestamp() - max(started_at)) / 3600.0 "
             "from collector_runs where source = %s and status = 'ok'",
             (source,),
+        ).fetchone()
+        return None if row[0] is None else float(row[0])
+
+    def hours_since_any_ok(self) -> float | None:
+        row = self._exec(
+            "select extract(epoch from clock_timestamp() - max(started_at)) / 3600.0 "
+            "from collector_runs where status = 'ok' and source <> 'teste'"
         ).fetchone()
         return None if row[0] is None else float(row[0])
 

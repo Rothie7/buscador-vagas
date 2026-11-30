@@ -4,6 +4,8 @@ name: coletar
 on:
   schedule:
     - cron: "17 9 * * *"          # 06:17 de Brasília [EM ABERTO: EA-08]
+    - cron: "17 10 * * *"         # 07:17, reserva: só coleta se não houve busca em 20 h (CQ-07-03)
+    - cron: "17 13 * * *"         # 10:17, reserva
   workflow_dispatch:
     inputs:
       fonte_de_teste:
@@ -34,6 +36,9 @@ jobs:
         run: |
           if [ "$FONTE_DE_TESTE" = "true" ]; then
             python -m collector.run --batch "$GITHUB_RUN_ID" --fonte-de-teste
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            # o schedule do GitHub não tem garantia: os três horários tentam, e só o primeiro do dia coleta
+            python -m collector.run --batch "$GITHUB_RUN_ID" --pular-se-buscou-em 20
           else
             python -m collector.run --batch "$GITHUB_RUN_ID"
           fi

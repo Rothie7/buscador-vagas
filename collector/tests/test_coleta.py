@@ -478,3 +478,18 @@ def test_so_a_fonte_pedida():
 def test_erro_cortado_no_teto_do_banco():
     assert clip_error("x" * 5000).__len__() == 4000
     assert clip_error("curto") == "curto"
+
+
+def test_cq_07_03_horario_de_reserva_nao_coleta_se_ja_buscou():
+    from collector.run import ja_buscou
+
+    class S:
+        def __init__(self, h):
+            self.h = h
+
+        def hours_since_any_ok(self):
+            return self.h
+
+    assert ja_buscou(S(3.0), 20) is True        # buscou há 3 horas: a reserva não coleta
+    assert ja_buscou(S(21.0), 20) is False      # ontem: coleta
+    assert ja_buscou(S(None), 20) is False      # nunca buscou: coleta

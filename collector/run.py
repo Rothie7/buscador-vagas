@@ -123,6 +123,12 @@ def run_all(
     return code
 
 
+def ja_buscou(store: Store, horas: float) -> bool:
+    """CQ-07-03: no agendamento, a rodada não coleta se houve passagem ok nas últimas `horas`."""
+    h = store.hours_since_any_ok()
+    return h is not None and h < horas
+
+
 def default_batch_id(environ: Mapping[str, str] = os.environ) -> str:
     return environ.get("GITHUB_RUN_ID") or f"local-{uuid.uuid4()}"
 
@@ -135,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--fonte", default=None)
     group.add_argument("--fonte-de-teste", action="store_true",
                        help="só a fonte de teste, com 3 vagas fixas e sem rede (DOC-08 §2)")
+    parser.add_argument("--pular-se-buscou-em", type=float, default=None, metavar="HORAS",
+                        help="não coleta se houve passagem ok nas últimas HORAS (horários de reserva, CQ-07-03)")
     args = parser.parse_args(argv)
 
     from collector.env import MissingDatabaseUrl
@@ -149,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     except StoreError as exc:
         print(f"falha ao conectar no banco: {exc}", file=sys.stderr)
         return 1
+    if args.pular_se_buscou_em is not None and ja_buscou(store, args.pular_se_buscou_em):
+        log.info("já houve busca nas últimas %s horas: este horário de reserva não coleta", args.pular_se_buscou_em)
+        return 0
     batch_id = args.batch or default_batch_id()
     config = load_search_config()
     if args.fonte_de_teste:
