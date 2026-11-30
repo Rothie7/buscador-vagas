@@ -4,7 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { ehMantenedor, lerLista, temAcesso } from "./lib/acesso";
 
-const LIVRES = ["/entrar", "/auth/callback", "/sem-acesso"];
+const LIVRES = ["/entrar", "/auth/callback", "/auth/confirmar", "/sem-acesso"];
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
