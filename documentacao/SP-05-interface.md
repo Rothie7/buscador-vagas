@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.5 (aprovada)
+Versão: 1.6 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária). v1.5 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29); o link mágico sai.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária). v1.5 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29); o link mágico sai. v1.6 (2026-11-30, Renan): cor principal laranja (#C2410C) no lugar do violeta.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -101,7 +101,7 @@ Ao lado de Ver vaga, o botão **Copiar** põe na área de transferência o texto
 
 ### 5.2 Visual aprovado (30/11/2026)
 
-O Renan aprovou a proposta visual: cor principal violeta (`#7C3AED`), a logo do Lavra no topo, títulos em Nunito e texto em Inter, cards de cantos arredondados com uma bolinha colorida por área, selo «Nova» amarelo, salário em verde, trecho em até 3 linhas. Os filtros ficam numa coluna à esquerda no computador e numa gaveta aberta pelo botão «Filtros (n)» no celular, em grupos (Modalidade, Contrato, Região do RJ, Área); cada opção é um botão de ligar e desligar, e os filtros ligados aparecem em cima da lista com um × para tirar. O período fica em três botões (24 horas, 7 dias, 30 dias) no topo.
+O Renan aprovou a proposta visual: cor principal violeta (`#7C3AED`), trocada por laranja (`#C2410C`) pelo Renan no mesmo dia, a logo do Lavra no topo, títulos em Nunito e texto em Inter, cards de cantos arredondados com uma bolinha colorida por área, selo «Nova» amarelo, salário em verde, trecho em até 3 linhas. Os filtros ficam numa coluna à esquerda no computador e numa gaveta aberta pelo botão «Filtros (n)» no celular, em grupos (Modalidade, Contrato, Região do RJ, Área); cada opção é um botão de ligar e desligar, e os filtros ligados aparecem em cima da lista com um × para tirar. O período fica em três botões (24 horas, 7 dias, 30 dias) no topo.
 
 ## 6. Saúde (só o Renan)
 

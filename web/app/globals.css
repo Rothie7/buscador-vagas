@@ -1,4 +1,4 @@
-/* Visual aprovado pelo Renan em 30/11/2026 (SP-05 §5.2): violeta, logo do Lavra, Nunito e Inter. */
+/* Visual aprovado pelo Renan em 30/11/2026 (SP-05 §5.2): laranja, logo do Lavra, Nunito e Inter. */
 :root {
   --fundo: #F4F6FB;
   --cartao: #FFFFFF;
@@ -7,9 +7,9 @@
   --suave: #5B6782;
   --borda: #E3E8F2;
   --borda-forte: #D5DCEB;
-  --marca: #7C3AED;
-  --marca-escura: #5B21B6;
-  --marca-clara: #F1EAFE;
+  --marca: #C2410C;
+  --marca-escura: #9A3412;
+  --marca-clara: #FFEDD5;
   --verde: #1F6E45;
   --amarelo-fundo: #FFE8B3;
   --amarelo-texto: #6B4100;
@@ -28,7 +28,7 @@ body {
   font-size: 15px;
   line-height: 1.45;
 }
-a { color: #6D28D9; }
+a { color: #C2410C; }
 a:hover { color: var(--marca-escura); }
 h1, h2, .titulo { font-family: var(--fonte-titulo), var(--fonte-texto), sans-serif; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -75,7 +75,7 @@ legend { font-size: 12.5px; font-weight: 600; color: var(--suave); text-transfor
 .pilula:has(input:focus-visible), .linha-area:has(input:focus-visible) { outline: 3px solid var(--marca); outline-offset: 2px; }
 .areas { display: flex; flex-direction: column; gap: 2px; }
 .linha-area { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 10px; font-size: 14px; cursor: pointer; }
-.linha-area:hover { background: #F6F3FE; }
+.linha-area:hover { background: #FFF7ED; }
 .linha-area:has(input:checked) { background: var(--marca-clara); font-weight: 600; }
 .linha-area .nome { display: flex; align-items: center; gap: 10px; }
 .linha-area .conta { font-size: 13px; color: var(--suave); }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { icon: "/lavra-logo.png" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#7C3AED" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#C2410C" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
