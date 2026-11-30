@@ -72,7 +72,7 @@ A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)
 
 ## 5. Pendências
 
-EA-02, EA-12, EA-13, EA-14, EA-15 (DOC-09).
+EA-02, EA-13, EA-14 (DOC-09).
 
 ## 6. Índice das cláusulas
 

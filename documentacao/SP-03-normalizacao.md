@@ -1,10 +1,10 @@
 # SP-03 - Normalização
 Projeto: buscador-vagas
-Versão: 1.1 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: especificar como cada vaga bruta vira uma vaga normalizada ou um descarte, só com regras.
 Consumidores: quem codifica `collector/normalize/`; quem escreve os testes; SP-04, que recebe o resultado.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4. v1.2 (2026-11-29): descarte `banco_de_talentos` em §5 (EF-11).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização); DOC-03; DOC-04 (AD-01, AD-15, AD-17); revisão técnica 2, itens 1, 5 e 9.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -248,6 +248,7 @@ Número em formato brasileiro: `5.000`, `5.000,00`, `5000`, `5000,00`. **Períod
 | `url` ausente ou vazio | `sem_link` |
 | `title` ausente ou vazio | `sem_titulo` |
 | R7 regras 2, 4 e 5 | `fora_do_rj` |
+| A fonte marca a vaga como banco de talentos (`banco_de_talentos` em `palavras.yaml`, como o `vacancy_type_talent_pool` da Gupy), ou `norm(title)` contém «banco de talentos» (EF-11) | `banco_de_talentos` |
 
 - **CQ-SP03-08** Vaga bruta descartada DEVE ficar em `raw_jobs` com `discard_reason` preenchido e `job_id` nulo.
 - **CQ-SP03-09** Os testes de R1 a R8 DEVEM usar os arquivos fixos de `collector/tests/dados/`, e não os de `config/`.
@@ -271,6 +272,7 @@ Pontos que o texto acima deixava em aberto e que o código decidiu assim; mudar 
 - **R3:** o empate de `remoto` com `presencial` decide `nao_informada` já no título; o texto não é lido depois.
 - **R6:** «a combinar» só vale quando os passos 4 a 6 não acharam nenhum valor; com valor achado, vale o valor. Faixa com mínimo maior que o máximo fica sem salário. Sem mapa de período por fonte ainda (revisão 3, N9), número dado pela fonte vale por mês.
 - **R7 regra 6:** a cidade não reconhecida não é gravada em `city`; o texto da fonte fica em `location_text`.
+- **Ordem dos descartes:** `sem_link`, `sem_titulo`, `banco_de_talentos`, e só então R7.
 - **Regiões:** até a EA-04 fechar, `config/regioes-rj.yaml` tem os 92 municípios do IBGE numa região só, «Não identificada» (DOC-08 §6); a cidade já sai com a grafia do IBGE.
 - **Dicionários de produção:** `areas.yaml` e `cargos.yaml` são uma proposta inicial, a revisar com a usuária (EA-05); `estados.yaml` e `municipios-br.yaml` saem da API do IBGE.
 

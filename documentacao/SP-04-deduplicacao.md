@@ -1,10 +1,10 @@
 # SP-04 - Deduplicação e gravação da vaga
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: especificar em que vaga cada vaga bruta normalizada entra, quem cria e atualiza a linha de `jobs`, e o que a vaga mostra quando tem mais de uma fonte.
 Consumidores: quem codifica `collector/dedup.py`; quem escreve os testes.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): esta spec passa a ser a única que grava `jobs`; a vaga é recalculada do conjunto das suas brutas; vagas já criadas nunca se juntam; regra para empresa e cidade nulas. v0.3 (2026-11-28, Renan): a vaga é montada por grupos de campos, cada grupo de uma bruta só (CQ-SP04-07); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): esta spec passa a ser a única que grava `jobs`; a vaga é recalculada do conjunto das suas brutas; vagas já criadas nunca se juntam; regra para empresa e cidade nulas. v0.3 (2026-11-28, Renan): a vaga é montada por grupos de campos, cada grupo de uma bruta só (CQ-SP04-07); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.5): 11º exemplo (duas fontes sem empresa) e a sabotagem da D3 apontada para ele: no 3º exemplo a sabotagem não pegava.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização, Dedup); DOC-03; DOC-04 (AD-17, AD-19); revisão técnica 2, item 2.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -71,6 +71,7 @@ Grupo sem nenhuma bruta que o preencha fica com os valores da bruta de maior pri
 | Vaga com Gupy (`published_at` 28/11) e Adzuna (26/11) | `published_at` 26/11, `url` da Gupy |
 | Gupy com «a partir de R$ 1.800» (mínimo 1800, máximo nulo) e Adzuna com «até R$ 1.500» (máximo 1500) | salário inteiro da Gupy: mínimo 1800, máximo nulo; a gravação não é recusada |
 | Gupy sem salário e Adzuna com R$ 2.000 a R$ 2.500 | salário inteiro da Adzuna |
+| Adzuna e Jooble, as duas sem empresa, mesmo título e cidade (mesmo `dedup_key`) | duas vagas (D3) |
 
 ## 6. Cláusulas
 
@@ -87,7 +88,7 @@ Grupo sem nenhuma bruta que o preencha fica com os valores da bruta de maior pri
 | Sabotagem | O que DEVE ficar vermelho |
 |---|---|
 | Limiar de 90 para 0 | o 4º exemplo de §5 |
-| Ignorar D3 | o 3º exemplo de §5 |
+| Ignorar D3 | o 11º exemplo de §5 (no 3º as chaves já diferem pela empresa, e a D3 nem é usada) |
 | Recriar a vaga no reprocessamento | o 6º exemplo de §5 (`id` antes e depois) |
 | Preencher o salário campo a campo | o 9º exemplo de §5 (o banco recusa mínimo 1800 com máximo 1500) |
 

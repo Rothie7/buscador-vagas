@@ -14,3 +14,6 @@ FACTORIES: dict[str, Factory] = {
     "gupy": gupy.factory,
     "teste": teste.factory,   # só roda com --fonte-de-teste (DOC-08 §2)
 }
+
+# nome da fonte -> módulo, com extract(payload) e REMOTO_POR_FILTRO, para a normalização
+MODULES = {"gupy": gupy, "teste": teste}

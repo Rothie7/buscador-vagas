@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 9</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 10</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
@@ -155,25 +155,25 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2 em curso: Gupy redescoberta e coletada (T2.1, T2.2) e normalização R1 a R8 pronta (T2.4), com 167 testes verdes. A Adzuna saiu (sem plano gratuito); a Jooble entra no lugar, mas a chave recebida é do índice internacional (EA-02).</p>
+      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2: Gupy (T2.1, T2.2), normalização (T2.4) e deduplicação com gravação em <code>jobs</code> (T2.5) prontas, com 188 testes verdes. Falta o aceite: ligar a Gupy e fazer a primeira rodada real. A Jooble espera o acesso ao Brasil (EA-02).</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
       <ol>
         <li>Responder as perguntas abertas que são dele.</li>
         <li>Responder ao e-mail da Jooble pedindo acesso às vagas do Brasil (EA-02).</li>
-        <li>Decidir se vaga de banco de talentos da Gupy entra na lista (EA-15).</li>
+        <li>Autorizar o aceite da onda 2 só com a Gupy (a Jooble entra quando sair o acesso ao Brasil).</li>
       </ol>
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>T2.5: deduplicação e gravação em <code>jobs</code> (SP-04), e o passo <code>normalizar</code> do workflow. Depois, ligar a Gupy e fazer a primeira rodada real.</p>
+      <p>Ligar a Gupy em <code>buscas.yaml</code> e rodar <code>coletar</code> no GitHub: as vagas reais do RJ chegam a <code>jobs</code> (aceite da onda 2). Depois, onda 3: o site.</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
-    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill wait">em curso</span><span class="d">Gupy e normalização prontas; falta a deduplicação (T2.5). Jooble espera o acesso ao Brasil (EA-02).</span></div>
+    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill wait">em curso</span><span class="d">Gupy, normalização e deduplicação prontas; falta a primeira rodada real. Jooble espera o acesso ao Brasil (EA-02).</span></div>
     <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
     <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
@@ -183,6 +183,14 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 10 (29/11): deduplicação e gravação da vaga</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>O passo <code>normalizar</code> agora existe: cada vaga bruta vira vaga ou descarte, a vaga com mais de uma fonte é montada por grupos de campos (salário, local, área inteiros de uma fonte) e é recalculada no lugar, sem mudar de número. Rodado contra o banco real numa transação desfeita.</li>
+      <li>Banco de talentos fica fora (decisão do Renan, EF-11): descarte novo, com a migração 003 aplicada.</li>
+      <li>A sabotagem que a SP-04 previa para a regra «vaga sem empresa não se junta» não pegava: o exemplo dela já tinha chaves diferentes. Exemplo novo com duas fontes sem empresa, e agora a sabotagem é pega (SP-04 v1.1).</li>
+    </ul>
+  </div>
   <h3>Versão 9 (29/11): Gupy e normalização</h3>
   <div class="mudou">
     <ul class="lista">
@@ -281,7 +289,6 @@ html { scroll-behavior: smooth; }
         <tr><td class="num">EA-09</td><td>Retenção</td><td>Renan</td><td>Nada se apaga</td></tr>
         <tr><td class="num">EA-10</td><td>Vaga não remota da busca no RJ sem cidade reconhecida</td><td>Renan</td><td>Entra como «Não identificada»</td></tr>
         <tr><td class="num">EA-11, 13, 14</td><td>Pausa do Supabase; JobSpy; Sólides</td><td>equipe técnica</td><td>Conferir na onda em que entram</td></tr>
-        <tr><td class="num">EA-15</td><td>Vaga de banco de talentos da Gupy entra na lista?</td><td>Renan</td><td>Entra, com contrato não informado</td></tr>
       </tbody>
     </table>
   </div>
@@ -367,7 +374,7 @@ flowchart TB
   CFG["config.py&lt;br/&gt;catálogo e fontes"]
   RUN["run.py&lt;br/&gt;a rodada"]
   REG["sources/__init__.py&lt;br/&gt;registro das fontes"]
-  SRC["sources/gupy.py, adzuna.py ...&lt;br/&gt;collect e extract"]
+  SRC["sources/gupy.py (pronta)&lt;br/&gt;jooble.py e as da onda 4 a fazer"]
   HTTP["http.py&lt;br/&gt;intervalo, repetição, teto de espera"]
   MOD["models.py&lt;br/&gt;SearchQuery · RawJob · Collector"]
   STO["store.py&lt;br/&gt;grava no Postgres"]
@@ -387,8 +394,7 @@ flowchart TB
   classDef ajustar fill:#fbf0d6,stroke:#9a6a00,color:#1b2328
   classDef afazer fill:#eceff1,stroke:#8a979f,color:#4a5a63,stroke-dasharray:4 3
   classDef pronto fill:#e2f0e6,stroke:#2e7d4f,color:#1b2328
-  class CFG,RUN,REG,HTTP,MOD,STO,MIG pronto
-  class SRC,NOR,DED,REP afazer
+  class CFG,RUN,REG,HTTP,MOD,STO,MIG,NOR,DED,REP,SRC pronto
 </pre>
     </div>
     <figcaption><b>Verde está pronto e testado pela SP-01; cinza tracejado ainda não existe.</b> A normalização lê só de <code>raw_jobs</code>, e assim mudar um dicionário e reprocessar não exige coletar de novo.</figcaption>
@@ -716,7 +722,7 @@ sequenceDiagram
 ├── collector/
 │   ├── <span class="f">models.py  http.py  config.py  store.py  run.py  migrate.py  env.py</span>  <span class="p"># pela SP-01</span>
 │   ├── sources/              <span class="p"># registro pronto; fontes a fazer</span>
-│   ├── <span class="p">normalize/  dedup.py  reprocess.py</span>
+│   ├── <span class="f">normalize/  dedup.py  reprocess.py</span>  <span class="p"># SP-03 e SP-04</span>
 │   ├── <span class="f">segredos.py</span>           <span class="p"># busca de segredos (DOC-06)</span>
 │   └── tests/<span class="f">test_coleta.py  test_banco.py  test_arquitetura.py  test_segredos.py</span>
 ├── db/migrations/<span class="f">001_inicial.sql  002_db_size_sem_anon.sql</span>   <span class="p"># aplicadas no Supabase</span>
@@ -771,17 +777,17 @@ sequenceDiagram
         <tr><td>00</td><td>Índice e RETOMAR AQUI</td><td class="num">0.5</td></tr>
         <tr><td>DOC-01</td><td>Escopo e jornada</td><td class="num">1.1</td></tr>
         <tr><td>DOC-02</td><td>Glossário</td><td class="num">1.0</td></tr>
-        <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.0</td></tr>
+        <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.1</td></tr>
         <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.1</td></tr>
-        <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.2</td></tr>
         <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.1</td></tr>
         <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.1</td></tr>
         <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.1</td></tr>
         <tr><td>DOC-09</td><td>Pendências</td><td class="num">viva</td></tr>
         <tr><td>SP-01</td><td>Coleta: contrato, passagem da fonte, cliente HTTP</td><td class="num">1.2</td></tr>
         <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.2</td></tr>
-        <tr><td>SP-03</td><td>Normalização</td><td class="num">1.1</td></tr>
-        <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.0</td></tr>
+        <tr><td>SP-03</td><td>Normalização</td><td class="num">1.2</td></tr>
+        <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.1</td></tr>
         <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.0</td></tr>
       </tbody>
     </table>

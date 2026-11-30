@@ -1,10 +1,10 @@
 # DOC-09 - Pendências
 Projeto: buscador-vagas
-Versão: 0.4 (viva)
+Versão: 0.5 (viva)
 Data: 2026-11-28
 Papel: toda lacuna real, com dono e o que ela bloqueia, para que nenhuma vire valor inventado.
 Consumidores: o Renan, que responde; quem codifica, que não pode supor.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): EA-10 com o escopo da busca; regras citadas com a spec; fechadas as decisões de 28/11 que eram pendência implícita. v0.3 (2026-11-28, Renan): EF-07 e EF-08, as duas decisões pedidas depois da revisão técnica 3. v0.4 (2026-11-29): EA-01 fechada (EF-09); EA-15 nova.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): EA-10 com o escopo da busca; regras citadas com a spec; fechadas as decisões de 28/11 que eram pendência implícita. v0.3 (2026-11-28, Renan): EF-07 e EF-08, as duas decisões pedidas depois da revisão técnica 3. v0.4 (2026-11-29): EA-01 fechada (EF-09); EA-15 nova. v0.5 (2026-11-29): EA-15 fechada (EF-11).
 Aprovação: não se aplica (lista viva).
 Deriva de: DOC-01 a DOC-08; SP-01 a SP-05.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -27,7 +27,6 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EA-11 | Se a gravação diária conta como atividade para o Supabase não pausar o projeto gratuito | equipe técnica | nada; risco de operação | DOC-07 §4 | observar nas 2 primeiras semanas da onda 1 |
 | EA-13 | Se o JobSpy cabe no contrato de SP-01 (devolve tudo de uma vez, cliente HTTP próprio) | equipe técnica | onda 4 (Indeed) | Indeed sem coletor | conferir na onda 4; alternativa: pedido direto |
 | EA-14 | Como coletar a Sólides pelo MCP público | equipe técnica | onda 4 | Sólides sem coletor | conferir na onda 4 |
-| EA-15 | Vaga da Gupy do tipo banco de talentos (`vacancy_type_talent_pool`): entra na lista? É cadastro para vagas futuras, e não uma vaga aberta | Renan | SP-03 R4 (contrato) | entra, com contrato não informado | tirar da lista: não é vaga para divulgar |
 
 **Detalhe da EA-04.** Proposta: as 8 regiões de governo do estado (Metropolitana, Noroeste, Norte, Serrana, Baixadas Litorâneas, Médio Paraíba, Centro-Sul, Costa Verde), com a Metropolitana dividida em Capital, Baixada Fluminense e Leste Metropolitano. A lista de municípios de cada região DEVE sair da fonte oficial, nunca escrita de memória.
 
@@ -42,6 +41,7 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EF-05 | AD-16 a AD-19 | aprovadas (Renan, 28/11) | DOC-04 |
 | EF-06 | Cota da Adzuna e fontes sem ordem por data | 1 página por termo; sem parar por conhecidas (Renan, 28/11) | AD-24 |
 | EF-07 | Cada fonte em job próprio (proposta técnica) | recusada: um job só, fontes em sequência, cada uma isolada (Renan, 28/11) | AD-21; SP-01 §4; DOC-07 §2 |
+| EF-11 | Vaga de banco de talentos entra na lista? (era a EA-15) | não: «banco de talentos fora» (Renan, 29/11) | descarte `banco_de_talentos` (SP-03 §5; DOC-05 §2.2) |
 | EF-10 | Como a Adzuna busca remotas (era a EA-12) | sem efeito: a Adzuna saiu (Renan, 29/11) | AD-26 |
 | EF-09 | O endpoint público da Gupy (o do desenho dava 404) | `GET portal.gupy.io/api/job-search/jobs`, achado no código da página de busca em 29/11 (equipe técnica, T2.1) | SP-02 §3 e §4 |
 | EF-08 | Vaga remota achada pelo filtro da fonte sem «remoto» no texto | conta como remota (Renan, 28/11) | AD-25; SP-02 CQ-SP02-07; SP-03 R3 |

@@ -31,6 +31,7 @@ class Dicts:
     roles: tuple[Role, ...]
     work_mode_map: dict[str, dict[str, str]]     # fonte -> valor da fonte -> work_mode
     contract_map: dict[str, dict[str, str]]      # fonte -> valor da fonte -> contract_type
+    talent_pool: dict[str, frozenset[str]]       # fonte -> valores que marcam banco de talentos (EF-11)
     rj_cities: dict[str, tuple[str, str]]        # norm(município) -> (nome IBGE, região)
     other_cities: frozenset[str]                 # norm(município) das outras 26 UFs
     states: dict[str, str]                       # norm(nome do estado) -> UF
@@ -68,6 +69,7 @@ def load_dicts(directory: Path = CONFIG_DIR) -> Dicts:
         roles=tuple(roles),
         work_mode_map={k: dict(v or {}) for k, v in (words.get("modalidade") or {}).items()},
         contract_map={k: dict(v or {}) for k, v in (words.get("contrato") or {}).items()},
+        talent_pool={k: frozenset(v or []) for k, v in (words.get("banco_de_talentos") or {}).items()},
         rj_cities=rj,
         other_cities=others,
         states=states,

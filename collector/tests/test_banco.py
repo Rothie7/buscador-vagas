@@ -138,7 +138,8 @@ def test_cq_05_08_migracao_em_banco_vazio_e_de_novo(conn):
     conn.execute(f"set local search_path = {schema}")
     primeira = migrate.apply(conn)
     segunda = migrate.apply(conn)
-    assert primeira == ["001_inicial.sql", "002_db_size_sem_anon.sql"]
+    assert primeira == sorted(p.name for p in migrate.MIGRATIONS.glob("*.sql"))
+    assert primeira[:2] == ["001_inicial.sql", "002_db_size_sem_anon.sql"]
     assert segunda == []
     tabelas = {r[0] for r in conn.execute(
         "select table_name from information_schema.tables where table_schema = %s", (schema,))}
@@ -185,3 +186,58 @@ def test_sp01_passagem_ok_e_horas_desde_a_ultima(conn):
     status = [r[0] for r in conn.execute(
         "select status::text from collector_runs where source = %s order by id", (fonte,))]
     assert status == ["erro", "ok", "pulada"]
+
+# ---------- SP-04 contra o banco real: o passo normalizar inteiro, numa transação desfeita ----------
+
+
+def test_sp04_passo_normalizar_no_postgres(conn):
+    from collector.models import Extracted
+    from collector.normalize.dicts import load_dicts
+    from collector.normalize.repo import PostgresNormRepo
+    from collector.normalize.run import process
+    from pathlib import Path
+    from datetime import datetime, timezone
+    from psycopg.types.json import Jsonb
+
+    base = dict(title="Assistente Administrativo", company="Empresa X", city="Duque de Caxias", state_name=None,
+                state_uf="RJ", location_text=None, work_mode_hint=None, contract_hint=None, salary_min_num=None,
+                salary_max_num=None, salary_period_hint=None, salary_is_predicted=False, source_category=None,
+                snippet=None, text_for_rules="", url="https://exemplo.invalid/v", published_at=None,
+                relative_date_text=None, date_precision="exata")
+    ext = {s: (lambda p: Extracted(**{**base, **p}), False) for s in ("gupy", "adzuna")}
+    ids = []
+    for source, payload in [
+        ("gupy", {"url": "https://exemplo.invalid/gupy", "published_at": "2026-11-28T10:00:00+00:00",
+                  "text_for_rules": "Remuneração a partir de R$ 1.800"}),
+        ("adzuna", {"url": "https://exemplo.invalid/adz", "published_at": "2026-11-26T10:00:00+00:00",
+                    "text_for_rules": "Salário até R$ 1.500"}),
+        ("gupy", {"title": "Vaga em SP", "city": "São Paulo", "state_uf": "SP", "url": "https://exemplo.invalid/sp"}),
+    ]:
+        payload["published_at"] = datetime.fromisoformat(payload["published_at"]) if "published_at" in payload else None
+        stored = {k: (v.isoformat() if isinstance(v, datetime) else v) for k, v in payload.items()}
+        rid = conn.execute(
+            "insert into raw_jobs (source, source_job_id, payload, search_area, search_scope) "
+            "values (%s, %s, %s, 'Administrativo', 'rj') returning id",
+            (source, f"t-{uuid.uuid4()}", Jsonb(stored))).fetchone()[0]
+        ids.append(rid)
+
+    def from_json(p):
+        p = dict(p)
+        if p.get("published_at"):
+            p["published_at"] = datetime.fromisoformat(p["published_at"])
+        return p
+
+    ext = {s: (lambda p, f=f: f(from_json(p)), False) for s, (f, _) in ext.items()}
+    repo = PostgresNormRepo(conn=conn, autocommit_each_row=False)
+    s = process(repo, load_dicts(Path(__file__).parent / "dados"), ext, only_ids=ids)
+    assert (s.read, s.linked_new_job, s.linked_existing, s.discarded) == (3, 1, 1, {"fora_do_rj": 1})
+    job_ids = {r[0] for r in conn.execute("select job_id from raw_jobs where id = any(%s) and job_id is not null", (ids,))}
+    assert len(job_ids) == 1
+    url, sources, smin, smax, pub = conn.execute(
+        "select url, sources, salary_min, salary_max, published_at from jobs where id = %s", (job_ids.pop(),)).fetchone()
+    assert url == "https://exemplo.invalid/gupy" and sources == ["adzuna", "gupy"]
+    assert (smin, smax) == (1800, None)                                   # CQ-SP04-07 no banco real
+    assert pub == datetime(2026, 11, 26, 10, tzinfo=timezone.utc)         # CQ-SP04-02
+    reason = conn.execute("select discard_reason::text from raw_jobs where id = %s", (ids[2],)).fetchone()[0]
+    assert reason == "fora_do_rj"
+    assert process(repo, load_dicts(Path(__file__).parent / "dados"), ext, only_ids=ids).read == 0  # nada pendente

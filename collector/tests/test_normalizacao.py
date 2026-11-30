@@ -120,7 +120,7 @@ def test_r4(titulo, texto, contrato):
 
 def test_r4_dica_da_fonte():
     assert contract("vacancy_legal_entity", "Vaga CLT", "", "gupy", D) == "pj"
-    assert contract("vacancy_type_talent_pool", "Vaga", "CLT", "gupy", D) == "nao_informado"   # EA-15
+    assert contract("valor-desconhecido", "Vaga", "CLT", "gupy", D) == "clt"   # dica sem mapa: segue para as regex
 
 
 # ---------- R5 senioridade ----------
@@ -234,6 +234,9 @@ def run(e, scope="rj", filtro=True, source="gupy", search_area="Administrativo")
     (ext(title=""), "sem_titulo"),
     (ext(city="São Paulo", state_uf="SP"), "fora_do_rj"),
     (ext(city="Campinas"), "fora_do_rj"),
+    (ext(contract_hint="vacancy_type_talent_pool", state_uf="RJ"), "banco_de_talentos"),
+    (ext(title="1. BANCO DE TALENTOS PESSOA ASSISTENTE ADM", state_uf="RJ"), "banco_de_talentos"),
+    (ext(title="Auxiliar - Banco de Talentos", city="São Paulo", state_uf="SP"), "banco_de_talentos"),
 ])
 def test_s5_descartes(e, motivo):
     assert run(e) == Discard(motivo)

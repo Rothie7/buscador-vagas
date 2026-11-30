@@ -1,6 +1,8 @@
 # Dicionário fixo de teste (SP-03 CQ-SP03-09).
 cargos:
-  - {canonico: assistente administrativo, area: Administrativo, sinonimos: [assistente administrativo]}
+  - {canonico: assistente administrativo, area: Administrativo, sinonimos: [assistente administrativo, assistente administrativo centro]}
   - {canonico: auxiliar administrativo, area: Administrativo, sinonimos: [auxiliar administrativo]}
   - {canonico: gerente de vendas, area: Comercial e vendas, sinonimos: [gerente de vendas, gerente comercial]}
   - {canonico: motorista, area: Transporte, sinonimos: [motorista]}
+  # para as condições dos exemplos de SP-04 §5 («mesmo cargo», «mesmo dedup_key»)
+  - {canonico: vendedor, area: Comercial e vendas, sinonimos: [vendedor, vendedor externo, vendedor interno]}

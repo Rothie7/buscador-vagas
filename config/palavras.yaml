@@ -3,5 +3,7 @@
 modalidade:
   gupy: {on-site: presencial, hybrid: hibrido, remote: remoto}
 contrato:
-  # vacancy_type_talent_pool é banco de talentos: entra com contrato não informado até a EA-15
-  gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo, vacancy_type_talent_pool: nao_informado}
+  gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo}
+# valores da fonte que marcam banco de talentos: a vaga é descartada (SP-03 §5; EF-11)
+banco_de_talentos:
+  gupy: [vacancy_type_talent_pool]

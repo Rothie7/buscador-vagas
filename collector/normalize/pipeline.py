@@ -14,6 +14,7 @@ from collector.normalize.region import region
 from collector.normalize.role import canonical_role
 from collector.normalize.salary import salary
 from collector.normalize.seniority import seniority
+from collector.normalize.text import norm
 from collector.normalize.work_mode import work_mode
 
 
@@ -46,6 +47,12 @@ class Discard:
     reason: str   # discard_reason de DOC-03 §3
 
 
+def is_talent_pool(source: str, e: Extracted, d: Dicts) -> bool:
+    """Banco de talentos fica fora da lista (SP-03 §5; EF-11)."""
+    marks = d.talent_pool.get(source, frozenset())
+    return (e.contract_hint in marks) or ("banco de talentos" in norm(e.title))
+
+
 def normalize_raw(source: str, e: Extracted, search_area: str, search_scope: str,
                   first_seen: datetime, last_seen: datetime, d: Dicts,
                   remoto_por_filtro: bool) -> Normalized | Discard:
@@ -53,6 +60,8 @@ def normalize_raw(source: str, e: Extracted, search_area: str, search_scope: str
         return Discard("sem_link")
     if not (e.title or "").strip():
         return Discard("sem_titulo")
+    if is_talent_pool(source, e, d):
+        return Discard("banco_de_talentos")
     mode = work_mode(e.work_mode_hint, e.title, e.text_for_rules, source, search_scope, remoto_por_filtro, d)
     loc = region(e.city, e.state_uf, e.state_name, e.location_text, mode, search_scope, d)
     if isinstance(loc, str):

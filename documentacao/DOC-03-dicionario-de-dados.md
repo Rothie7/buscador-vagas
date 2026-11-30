@@ -1,10 +1,10 @@
 # DOC-03 - Dicionário de dados
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: fonte única dos tipos, enums, identificadores, entidades, estados e arquivos de configuração; os outros documentos só referenciam.
 Consumidores: quem codifica o coletor, a normalização e o site; DOC-05 (modelo físico).
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): nomes de tipo iguais aos do DDL; área com lista no banco; `snippet`, `search_scope`, `normalized_at`, `batch_id`; `schema_migrations`; data relativa contada de `last_seen_at`; esquemas dos arquivos de `config/` (§10). v0.3 (2026-11-28, Renan): origem de `url`, `published_at` e `sources` em SP-04 D9 e §3; exceção da data da fonte em CQ-03-04; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): nomes de tipo iguais aos do DDL; área com lista no banco; `snippet`, `search_scope`, `normalized_at`, `batch_id`; `schema_migrations`; data relativa contada de `last_seen_at`; esquemas dos arquivos de `config/` (§10). v0.3 (2026-11-28, Renan): origem de `url`, `published_at` e `sources` em SP-04 D9 e §3; exceção da data da fonte em CQ-03-04; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29): `discard_reason` ganha `banco_de_talentos` (EF-11, Renan: «banco de talentos fora»).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01; DOC-02; desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Modelo de dados); revisão técnica 2, itens 5 e 10.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -118,6 +118,7 @@ Texto. Os valores possíveis são os nomes de região de `config/regioes-rj.yaml
 | `fora_do_rj` | Vaga não remota fora do estado do Rio, ou de escopo `remoto_br` sem localidade reconhecida |
 | `sem_link` | A fonte não deu o link |
 | `sem_titulo` | A fonte não deu o título |
+| `banco_de_talentos` | Cadastro para vagas futuras, e não vaga aberta: fica fora da lista (Renan, 29/11; EF-11) |
 
 ## 4. Identificadores
 

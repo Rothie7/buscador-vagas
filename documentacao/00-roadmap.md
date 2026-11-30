@@ -11,11 +11,10 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 
 ## RETOMAR AQUI (29/11/2026)
 
-- **Ondas 0 e 1 fechadas** (documentação v1.0 aprovada; primeira rodada no Actions gravou no Supabase).
-- **Onda 2 em curso:** T2.1 (Gupy redescoberta, EF-09; exemplos em `collector/tests/exemplos/gupy/`), T2.2 (`collector/sources/gupy.py`) e T2.4 (`collector/normalize/`, R1 a R8; dicionário fixo em `collector/tests/dados/`; as 7 sabotagens de SP-03 §6 vermelhas) prontas. Suíte: 167 verdes.
-- **Adzuna fora** (AD-26: sem plano gratuito). Jooble no lugar, mas a chave recebida é do índice internacional (EA-02); chave em `.env` e no segredo `JOOBLE_KEY`.
-- **Próximo:** T2.5 (SP-04: deduplicação e gravação em `jobs`; `collector/normalize/run.py` para o passo `normalizar`); depois ligar a Gupy em `buscas.yaml` e a primeira rodada real (aceite da onda 2).
-- **Depende do Renan:** EA-02 (e-mail à Jooble); EA-15 (banco de talentos); EA-04 e EA-05 com a usuária.
+- **Ondas 0 e 1 fechadas.**
+- **Onda 2:** T2.1, T2.2 (Gupy), T2.4 (normalização) e T2.5 (deduplicação e gravação em `jobs`: `collector/dedup.py`, `collector/normalize/run.py` e `repo.py`; `python -m collector.normalize` e `python -m collector.reprocess`) prontas. Banco de talentos fora (EF-11, migração 003 aplicada). Suíte: 188 verdes; as sabotagens de SP-01, SP-03 e SP-04 pegas.
+- **Falta para o aceite da onda 2:** ligar a Gupy em `config/buscas.yaml`, rodar `coletar` no GitHub e conferir `jobs` (a consulta do aceite em DOC-08 §4). A Jooble espera o acesso ao Brasil (EA-02); pelo risco de DOC-08 §6, o aceite pode sair só com a Gupy, com o ok do Renan.
+- **Depende do Renan:** ok para o aceite só com a Gupy; EA-02 (e-mail à Jooble); EA-04 e EA-05 com a usuária.
 
 ## Princípios
 
@@ -27,19 +26,19 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 |---|---|---|---|---|
 | DOC-01 | Escopo e jornada | desenho inicial, decisões de 27 e 28/11 | 1.1 | aprovado |
 | DOC-02 | Glossário | DOC-01 | 1.0 | aprovado |
-| DOC-03 | Dicionário de dados e arquivos de configuração | DOC-01, DOC-02 | 1.0 | aprovado |
+| DOC-03 | Dicionário de dados e arquivos de configuração | DOC-01, DOC-02 | 1.1 | aprovado |
 | DOC-04 | Arquitetura e decisões (AD-01 a AD-26) | DOC-01 | 1.1 | aprovado |
-| DOC-05 | Modelo de dados físico (DDL) | DOC-03 | 1.1 | aprovado |
+| DOC-05 | Modelo de dados físico (DDL) | DOC-03 | 1.2 | aprovado |
 | DOC-06 | Segurança e acesso | DOC-04 | 1.1 | aprovado |
 | DOC-07 | Infraestrutura, configuração e operação | DOC-04, SP-01 | 1.1 | aprovado |
 | DOC-08 | Plano de entrega e aceite, com a matriz | todos | 1.1 | aprovado |
 | DOC-09 | Pendências | todos | 0.3 | viva |
 | SP-01 | Coleta: contrato, passagem da fonte, cliente HTTP | DOC-03, DOC-04 | 1.2 | aprovado |
 | SP-02 | Fontes e campos extraídos | SP-01 | 1.2 | aprovado |
-| SP-03 | Normalização | DOC-03 | 1.1 | aprovado |
-| SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.0 | aprovado |
+| SP-03 | Normalização | DOC-03 | 1.2 | aprovado |
+| SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.1 | aprovado |
 | SP-05 | Interface do site | DOC-03, DOC-06 | 1.0 | aprovado |
-| arquitetura.html | O artefato central: | todos | 9 | publicado |
+| arquitetura.html | O artefato central: | todos | 10 | publicado |
 
 Histórico em `historico/`: o desenho inicial, a cópia que estava no Desktop e os resumos das três revisões técnicas.
 

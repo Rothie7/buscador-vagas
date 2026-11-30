@@ -86,3 +86,8 @@ class GupyCollector:
 
 def factory(src: SourceConfig, collect: CollectConfig) -> GupyCollector:
     return GupyCollector(SourceHttp(SOURCE, src.interval_s, collect.timeout_s, collect.retry_after_max_s))
+
+
+def extract(payload: dict[str, Any]) -> Extracted:
+    """O extract sem cliente HTTP, para a normalização (SP-03 §1)."""
+    return GupyCollector(None).extract(payload)
