@@ -1,10 +1,10 @@
 # DOC-09 - Pendências
 Projeto: buscador-vagas
-Versão: 0.7 (viva)
+Versão: 0.8 (viva)
 Data: 2026-11-28
 Papel: toda lacuna real, com dono e o que ela bloqueia, para que nenhuma vire valor inventado.
 Consumidores: o Renan, que responde; quem codifica, que não pode supor.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): EA-10 com o escopo da busca; regras citadas com a spec; fechadas as decisões de 28/11 que eram pendência implícita. v0.3 (2026-11-28, Renan): EF-07 e EF-08, as duas decisões pedidas depois da revisão técnica 3. v0.4 (2026-11-29): EA-01 fechada (EF-09); EA-15 nova. v0.5 (2026-11-29): EA-15 fechada (EF-11).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): EA-10 com o escopo da busca; regras citadas com a spec; fechadas as decisões de 28/11 que eram pendência implícita. v0.3 (2026-11-28, Renan): EF-07 e EF-08, as duas decisões pedidas depois da revisão técnica 3. v0.4 (2026-11-29): EA-01 fechada (EF-09); EA-15 nova. v0.5 (2026-11-29): EA-15 fechada (EF-11). v0.8 (2026-11-30, Renan): EA-03 fechada (EF-13).
 Aprovação: não se aplica (lista viva).
 Deriva de: DOC-01 a DOC-08; SP-01 a SP-05.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -16,7 +16,6 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | Id | O que falta | Dono | Bloqueia | Até fechar | Proposta |
 |---|---|---|---|---|---|
 | EA-02 | Acesso da Jooble às vagas do Brasil: a chave recebida em 29/11 é do índice internacional («vendedor» no Brasil: 0 vagas; «sales» no Brazil: 17) e `br.jooble.org/api/` responde 403 | Renan (responder ao e-mail da Jooble) | DOC-08 T2.3 | Jooble desligada | perguntar à Jooble como acessar o índice brasileiro |
-| EA-03 | SMTP próprio para o link mágico: o padrão do Supabase só entrega para o time do projeto, 2 por hora | Renan | DOC-08 T3.1 | só o Renan entra | Resend (plano gratuito) ou SMTP do Gmail com senha de app |
 | EA-04 | A divisão das regiões do estado do Rio e o arquivo `config/regioes-rj.yaml` | Renan e a usuária | SP-03 R7; filtro de região de SP-05 | toda vaga do RJ fica `Não identificada` | ver o detalhe abaixo da tabela |
 | EA-05 | O catálogo de termos por área | Renan e a usuária | `config/buscas.yaml` final (não bloqueia código) | catálogo proposto de 45 termos | revisar a proposta da conversa de 27/11 |
 | EA-06 | A lista de contratos | Renan | DOC-03 §3.3; SP-03 R4 | a lista de DOC-03 §3.3 | a de DOC-03 §3.3 |
@@ -41,6 +40,7 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EF-05 | AD-16 a AD-19 | aprovadas (Renan, 28/11) | DOC-04 |
 | EF-06 | Cota da Adzuna e fontes sem ordem por data | 1 página por termo; sem parar por conhecidas (Renan, 28/11) | AD-24 |
 | EF-07 | Cada fonte em job próprio (proposta técnica) | recusada: um job só, fontes em sequência, cada uma isolada (Renan, 28/11) | AD-21; SP-01 §4; DOC-07 §2 |
+| EF-13 | SMTP próprio para o link mágico da usuária (era a EA-03) | a usuária entrou na equipe do projeto no Supabase, e o e-mail padrão passa a entregar para ela (Renan, 30/11; AD-28); o Gmail com senha de app fica como saída se o limite de 2 por hora incomodar | DOC-06 §3 |
 | EF-12 | Como coletar a Sólides (era a EA-14; o MCP do desenho) | pelo portal público `vagas.solides.com.br/vagas/{termo}/RJ`, que traz a lista na página (equipe técnica, 29/11) | SP-02 §3 e §4.1 |
 | EF-11 | Vaga de banco de talentos entra na lista? (era a EA-15) | não: «banco de talentos fora» (Renan, 29/11) | descarte `banco_de_talentos` (SP-03 §5; DOC-05 §2.2) |
 | EF-10 | Como a Adzuna busca remotas (era a EA-12) | sem efeito: a Adzuna saiu (Renan, 29/11) | AD-26 |

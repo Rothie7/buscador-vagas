@@ -23,7 +23,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`
 | 0 | Documentação e specs aprovadas pelo Renan | nada |
 | 1 | Uma rodada manual no Actions, com a fonte de teste, grava `raw_jobs` e `collector_runs` no Supabase real | onda 0; Supabase |
 | 2 | Gupy e Jooble gravam vagas normalizadas e deduplicadas em `jobs` (AD-26) | onda 1; EA-04; EA-02 (Jooble no Brasil) |
-| 3 | A usuária entra pelo link mágico e filtra as vagas; o Renan vê a saúde | onda 2; EA-03 |
+| 3 | A usuária entra pelo link mágico e filtra as vagas; o Renan vê a saúde | onda 2; AD-28 (a usuária na equipe do Supabase) |
 | 4 | Indeed e Catho (InfoJobs, Sólides e LinkedIn foram adiantados para a onda 3 pelo Renan em 29/11) | onda 3; EA-13; EA-14 |
 | 5 | Retenção automática | onda 4; EA-09 |
 
@@ -91,9 +91,9 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 | Risco | Efeito | Saída |
 |---|---|---|
 | EA-02 (Jooble sem acesso ao Brasil) sem solução | onda 2 só com a Gupy | aceitar a onda 2 só com a Gupy e trazer outra fonte da onda 4 |
-| EA-03 (SMTP) sem provedor | onda 3 sem login da usuária | o Renan testa sozinho, como membro do time, até fechar |
+| Limite de 2 links por hora do e-mail padrão (AD-28) | o terceiro pedido seguido espera | SMTP próprio (Gmail com senha de app) |
 | EA-04 (regiões) sem resposta | R7 sem região | toda vaga do RJ fica `Não identificada` até fechar |
 
 ## 7. Pendências
 
-EA-01, EA-03, EA-04, EA-09, EA-13, EA-14 (DOC-09).
+EA-02, EA-04, EA-09, EA-13 (DOC-09).

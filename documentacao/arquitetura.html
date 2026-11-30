@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 12</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 13</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
@@ -162,19 +162,20 @@ html { scroll-behavior: smooth; }
       <ol>
         <li>Responder as perguntas abertas que são dele.</li>
         <li>Responder ao e-mail da Jooble pedindo acesso às vagas do Brasil (EA-02).</li>
-        <li>Criar o projeto na Vercel e escolher o provedor de e-mail do link mágico (EA-03).</li>
+        <li>Decidir com a Milena se a busca fica por botão ou automática (EA-16).</li>
+        <li>Apagar os tokens do Supabase e da Vercel quando não precisar mais deles.</li>
       </ol>
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Ligar o site ao Supabase (chaves, usuários, URLs de retorno), conferir com o Renan rodando localmente, depois pôr na Vercel.</p>
+      <p>Aceite da onda 3: a Milena entra pelo celular em buscador-vagas-pi.vercel.app e acha vagas da área dela. Depois: acelerar a classificação e decidir o gatilho da busca (EA-16).</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
     <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill ok">aceita em 29/11</span><span class="d">Só com a Gupy: 116 vagas lidas, 103 na lista, 13 de banco de talentos descartadas, nenhuma presencial de fora do RJ.</span></div>
-    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill wait">em curso</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
+    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill wait">no ar, falta o aceite</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
     <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
   </div>
@@ -183,6 +184,16 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 13 (30/11): site no ar, quatro fontes e visual novo</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Site no ar em buscador-vagas-pi.vercel.app, ligado ao GitHub: cada envio republica sozinho. As chaves e a lista de acesso ficam só na Vercel.</li>
+      <li>Visual aprovado pelo Renan: violeta, logo do Lavra no topo, cards com bolinha por área, filtros em grupos e o botão Copiar, que põe o texto da vaga na área de transferência para colar na IA (AD-27).</li>
+      <li>Catálogo completo de 47 termos e três fontes novas a pedido do Renan: InfoJobs, Sólides e LinkedIn. Na primeira rodada com as quatro, mais de 2.700 vagas na lista, e o LinkedIn não bloqueou.</li>
+      <li>A Milena entrou na equipe do projeto no Supabase e recebe o link pelo e-mail padrão, sem Gmail (AD-28), com o limite de 2 e-mails por hora para o projeto.</li>
+      <li>Pergunta nova: a busca fica por botão no site ou automática? Esperando a Milena (EA-16); até lá, todo dia às 06:17.</li>
+    </ul>
+  </div>
   <h3>Versão 12 (29/11): o site escrito</h3>
   <div class="mudou">
     <ul class="lista">
@@ -297,7 +308,6 @@ html { scroll-behavior: smooth; }
       <tbody>
         
         <tr><td class="num">EA-02</td><td>Acesso da Jooble às vagas do Brasil (a chave é do índice internacional)</td><td>Renan</td><td>Jooble desligada</td></tr>
-        <tr><td class="num">EA-03</td><td>E-mail próprio para o link mágico: o padrão do Supabase só entrega para o time e manda 2 por hora</td><td>Renan</td><td>Só o Renan entra</td></tr>
         <tr><td class="num">EA-04</td><td>Como dividir o estado do Rio em regiões</td><td>Renan e usuária</td><td>Região «Não identificada»</td></tr>
         <tr><td class="num">EA-05</td><td>Catálogo de termos por área</td><td>Renan e usuária</td><td>Catálogo proposto, 45 termos</td></tr>
         <tr><td class="num">EA-06</td><td>Lista de contratos</td><td>Renan</td><td>CLT, PJ, estágio, aprendiz, temporário, autônomo, cooperado</td></tr>
@@ -495,9 +505,9 @@ stateDiagram-v2
         <tr><td>Jooble</td><td class="num">2</td><td>API oficial, 100 pedidos por dia</td><td>atualização</td><td><span class="pill wait">falta o acesso ao Brasil · EA-02</span></td></tr>
         <tr><td>Indeed</td><td class="num">4</td><td>JobSpy</td><td>exata</td><td><span class="pill todo">a fazer · EA-13</span></td></tr>
         <tr><td>Catho</td><td class="num">4</td><td>Páginas de busca por cidade</td><td>a confirmar</td><td><span class="pill todo">a fazer</span></td></tr>
-        <tr><td>InfoJobs</td><td class="num">4</td><td>Páginas de busca</td><td>relativa</td><td><span class="pill todo">a fazer</span></td></tr>
-        <tr><td>Sólides</td><td class="num">4</td><td>MCP público</td><td>a confirmar</td><td><span class="pill todo">a fazer · EA-14</span></td></tr>
-        <tr><td>LinkedIn</td><td class="num">4</td><td>Endpoint de convidado</td><td>exata</td><td><span class="pill todo">a fazer</span></td></tr>
+        <tr><td>InfoJobs</td><td class="num">3</td><td>Páginas de busca do RJ, por data</td><td>exata</td><td><span class="pill ok">ligada</span></td></tr>
+        <tr><td>Sólides</td><td class="num">3</td><td>Portal público, lista na página</td><td>exata (dia)</td><td><span class="pill ok">ligada</span></td></tr>
+        <tr><td>LinkedIn</td><td class="num">3</td><td>Endpoint de convidado, devagar</td><td>exata (dia)</td><td><span class="pill ok">ligada</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -778,6 +788,8 @@ sequenceDiagram
         <tr><td class="num">24</td><td>Adzuna com 1 página; fonte sem ordem por data lê até o teto</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">25</td><td>Remota pelo filtro da fonte conta como remota</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">26</td><td>Adzuna sai (sem plano gratuito); Jooble entra na onda 2</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">27</td><td>Botão Copiar e o visual aprovado (violeta, logo do Lavra)</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">28</td><td>Milena na equipe do Supabase, sem SMTP próprio</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -795,17 +807,17 @@ sequenceDiagram
         <tr><td>DOC-01</td><td>Escopo e jornada</td><td class="num">1.1</td></tr>
         <tr><td>DOC-02</td><td>Glossário</td><td class="num">1.0</td></tr>
         <tr><td>DOC-03</td><td>Dicionário de dados e arquivos de configuração</td><td class="num">1.1</td></tr>
-        <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-04</td><td>Arquitetura e decisões</td><td class="num">1.3</td></tr>
         <tr><td>DOC-05</td><td>Modelo de dados físico</td><td class="num">1.3</td></tr>
-        <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.1</td></tr>
+        <tr><td>DOC-06</td><td>Segurança e acesso</td><td class="num">1.2</td></tr>
         <tr><td>DOC-07</td><td>Infraestrutura e operação</td><td class="num">1.1</td></tr>
         <tr><td>DOC-08</td><td>Plano de entrega, aceite e matriz</td><td class="num">1.1</td></tr>
         <tr><td>DOC-09</td><td>Pendências</td><td class="num">viva</td></tr>
         <tr><td>SP-01</td><td>Coleta: contrato, passagem da fonte, cliente HTTP</td><td class="num">1.2</td></tr>
-        <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.2</td></tr>
+        <tr><td>SP-02</td><td>Fontes e campos extraídos</td><td class="num">1.3</td></tr>
         <tr><td>SP-03</td><td>Normalização</td><td class="num">1.2</td></tr>
         <tr><td>SP-04</td><td>Deduplicação e gravação da vaga</td><td class="num">1.1</td></tr>
-        <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.1</td></tr>
+        <tr><td>SP-05</td><td>Interface do site</td><td class="num">1.2</td></tr>
       </tbody>
     </table>
   </div>

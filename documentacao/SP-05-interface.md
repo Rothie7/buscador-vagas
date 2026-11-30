@@ -146,7 +146,7 @@ Cor da fonte, pela primeira linha que vale:
 
 ## 8. Pendências
 
-EA-03, EA-04 (DOC-09).
+EA-04, EA-16 (DOC-09).
 
 ## 9. Índice das cláusulas
 
