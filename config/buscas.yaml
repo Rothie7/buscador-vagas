@@ -14,9 +14,9 @@ coleta:
 
 # Uma entrada por fonte, na ordem em que a rodada as faz.
 # parar_por_conhecidas é obrigatório: true só para fonte que ordena por data (SP-02 CQ-SP02-01).
-# Todas desligadas até cada coletor existir (onda 2 e 4); fonte ligada sem coletor grava erro.
+# Fonte ligada sem coletor grava erro; por isso cada uma só liga quando o coletor existe.
 fontes:
-  gupy:     { ligada: false, intervalo_s: 1.0, parar_por_conhecidas: true }    # ordena por data (EF-09)
+  gupy:     { ligada: true,  intervalo_s: 1.0, parar_por_conhecidas: true }    # ordena por data (EF-09); ligada em 29/11 (aceite da onda 2)
   jooble:   { ligada: false, intervalo_s: 2.0, max_paginas: 1, escopos: [rj], parar_por_conhecidas: false }  # 100 pedidos/dia (AD-26); falta o acesso ao Brasil (EA-02)
   indeed:   { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: true }
   catho:    { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: false }
