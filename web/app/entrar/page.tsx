@@ -22,10 +22,11 @@ export default async function Entrar({ searchParams }: { searchParams: Promise<R
   return (
     <main>
       <form className="entrar" action={enviar}>
+        <img src="/lavra-logo.png" alt="Lavra" width={50} height={72} />
         <h1>{TEXTO.titulo}</h1>
         <label htmlFor="email">{TEXTO.campoEmail}</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
-        <button type="submit">{TEXTO.botaoEntrar}</button>
+        <button type="submit" className="principal">{TEXTO.botaoEntrar}</button>
         {p.enviado && <p className="aviso">{TEXTO.depoisDeEnviar}</p>}
         {p.erro === "link" && <p className="aviso erro">{TEXTO.linkInvalido}</p>}
       </form>

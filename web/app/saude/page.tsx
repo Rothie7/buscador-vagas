@@ -3,6 +3,7 @@ import { lerSaude } from "@/lib/dados";
 import { classificacaoParada, corDaFonte, duracaoDaRodada, semRodada36h, type Passagem } from "@/lib/saude";
 import { exigirMantenedor } from "@/lib/sessao";
 import { FONTES, TEXTO } from "@/lib/textos";
+import Topo from "../Topo";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,10 @@ export default async function SaudePage() {
   const mb = s.bancoBytes === null ? null : s.bancoBytes / 1024 / 1024;
 
   return (
-    <main>
-      <header className="topo">
-        <h1>Saúde</h1>
-        <nav><a href="/">Vagas</a></nav>
-      </header>
+    <>
+    <Topo links={[{ href: "/", texto: "Vagas" }]} />
+    <main className="conteudo">
+      <div className="cabeca"><div><h1>Saúde</h1><p>Como está a coleta, só para o Renan</p></div></div>
 
       {semRodada36h(s.passagens[0]?.started_at ?? null, agora) && <p className="faixa">{TEXTO.semRodada36h}</p>}
       {classificacaoParada(s.classificacao.pendente_mais_antiga, agora) && <p className="faixa">{TEXTO.classificacaoParada}</p>}
@@ -55,7 +55,7 @@ export default async function SaudePage() {
         </div>
       </section>
 
-      <table>
+      <div className="tabela"><table>
         <thead>
           <tr><th>Fonte</th><th>Última passagem</th><th>Lidas</th><th>Novas</th><th>Buscas com erro</th><th>Últimas 7</th></tr>
         </thead>
@@ -83,7 +83,8 @@ export default async function SaudePage() {
             );
           })}
         </tbody>
-      </table>
+      </table></div>
     </main>
+    </>
   );
 }

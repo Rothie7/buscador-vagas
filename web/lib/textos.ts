@@ -6,6 +6,16 @@ export const AREAS = [
   "Engenharia", "Indústria e produção", "Construção civil", "Alimentação e hotelaria", "Varejo", "Jurídico", "Outras",
 ] as const;
 
+/** a bolinha de cada área no card e no filtro (SP-05 §5.2) */
+export const AREA_COR: Record<string, string> = {
+  "Tecnologia": "#1971C2", "Logística": "#5C940D", "Transporte": "#2B8A3E", "Serviços gerais": "#868E96",
+  "Educação": "#E67700", "Saúde": "#C2255C", "Administrativo": "#7C3AED", "Financeiro e contábil": "#0B7285",
+  "Comercial e vendas": "#0E7C74", "Atendimento": "#9C36B5", "Marketing e comunicação": "#D9480F",
+  "Recursos humanos": "#D6336C", "Engenharia": "#364FC7", "Indústria e produção": "#5F3DC4",
+  "Construção civil": "#A0522D", "Alimentação e hotelaria": "#F08C00", "Varejo": "#1098AD", "Jurídico": "#495057",
+  "Outras": "#ADB5BD",
+};
+
 export const MODALIDADES: Record<string, string> = {
   remoto: "Remoto",
   presencial: "Presencial",

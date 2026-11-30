@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.1 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -91,6 +91,16 @@ Mostra todo campo que a vaga tiver; campo ausente não aparece.
 - **CQ-SP05-08** Ver vaga DEVE abrir `url` em nova aba com `rel="noopener noreferrer"`.
 - **CQ-SP05-09** Campo nulo NÃO DEVE gerar rótulo vazio nem «Não informado» no card, salvo a modalidade.
 
+### 5.1 Botão Copiar (AD-27)
+
+Ao lado de Ver vaga, o botão **Copiar** põe na área de transferência o texto da vaga, para a usuária colar na IA que escreve a divulgação. O texto, uma linha por campo que a vaga tiver, na ordem: título; empresa; local; modalidade, contrato e senioridade; salário; trecho; `Link: ` e a `url`. Depois de copiar, o botão diz «Copiado» por 2 segundos.
+
+- **CQ-SP05-14** O texto copiado DEVE seguir a ordem acima e NÃO DEVE ter linha vazia por campo ausente.
+
+### 5.2 Visual aprovado (30/11/2026)
+
+O Renan aprovou a proposta visual: cor principal violeta (`#7C3AED`), a logo do Lavra no topo, títulos em Nunito e texto em Inter, cards de cantos arredondados com uma bolinha colorida por área, selo «Nova» amarelo, salário em verde, trecho em até 3 linhas. Os filtros ficam numa coluna à esquerda no computador e numa gaveta aberta pelo botão «Filtros (n)» no celular, em grupos (Modalidade, Contrato, Região do RJ, Área); cada opção é um botão de ligar e desligar, e os filtros ligados aparecem em cima da lista com um × para tirar. O período fica em três botões (24 horas, 7 dias, 30 dias) no topo.
+
 ## 6. Saúde (só o Renan)
 
 | Bloco | Conteúdo | Lê |
@@ -140,4 +150,4 @@ EA-03, EA-04 (DOC-09).
 
 ## 9. Índice das cláusulas
 
-CQ-SP05-01 a CQ-SP05-13.
+CQ-SP05-01 a CQ-SP05-14.

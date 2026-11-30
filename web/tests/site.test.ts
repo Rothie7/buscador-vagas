@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ehMantenedor, lerLista, temAcesso } from "../lib/acesso";
 import { filtroRegiao, inicioDoPeriodo, lerFiltros, urlDe } from "../lib/filtros";
-import { data, ehNova, linhaTipo, local, salario } from "../lib/formato";
+import { data, ehNova, linhaTipo, local, salario, textoParaCopiar } from "../lib/formato";
 import { classificacaoParada, corDaFonte, semRodada36h, type Passagem } from "../lib/saude";
 
 const AGORA = new Date("2026-11-30T12:00:00Z");
@@ -146,5 +146,26 @@ describe("cláusulas", () => {
   it("CQ-06-02: o login não cria usuário", () => {
     const entrar = CODIGO.find((c) => c.p.endsWith(join("entrar", "page.tsx")))!.t;
     expect(entrar).toContain("shouldCreateUser: false");
+  });
+});
+
+describe("§5.1 botão Copiar (CQ-SP05-14)", () => {
+  const vaga = {
+    id: 1, title: "Assistente Administrativo", company: "Empresa X", snippet: "Atendimento e rotina de escritório.",
+    area: "Administrativo", work_mode: "presencial", contract: "clt", seniority: "junior",
+    salary_min: "2500.00", salary_max: "3000.00", salary_period: "mes", salary_text: null,
+    city: "Duque de Caxias", state: "RJ", region: "Baixada Fluminense", location_text: null,
+    url: "https://exemplo.invalid/v/1", published_at: h(10), date_precision: "exata", sources: ["gupy"], first_seen_at: h(10),
+  };
+  it("uma linha por campo, na ordem, com o link no fim", () => {
+    expect(textoParaCopiar(vaga)).toBe([
+      "Assistente Administrativo", "Empresa X", "Duque de Caxias/RJ · Baixada Fluminense", "Presencial · CLT · Júnior",
+      "R$ 2.500 a R$ 3.000 por mês", "Atendimento e rotina de escritório.", "Link: https://exemplo.invalid/v/1",
+    ].join("\n"));
+  });
+  it("campo ausente não vira linha vazia", () => {
+    const t = textoParaCopiar({ ...vaga, company: null, snippet: null, salary_min: null, salary_max: null, salary_period: null });
+    expect(t.split("\n")).toHaveLength(4);
+    expect(t).not.toMatch(/\n\n/);
   });
 });

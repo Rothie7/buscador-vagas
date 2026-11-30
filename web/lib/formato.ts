@@ -83,6 +83,25 @@ export function data(v: Pick<Vaga, "published_at" | "date_precision">, agora: Da
   }
 }
 
+/** SP-05 §5.1 (CQ-SP05-14): uma linha por campo que a vaga tiver, na ordem; sem linha vazia. */
+export function textoParaCopiar(v: Vaga): string {
+  const linhas = [
+    v.title,
+    v.company,
+    local(v),
+    linhaTipo(v),
+    salario(v),
+    v.snippet,
+    `Link: ${v.url}`,
+  ];
+  return linhas.filter((l): l is string => !!l && l.trim() !== "").join("\n");
+}
+
+/** as etiquetas do card: modalidade, contrato e senioridade, as que a vaga tiver */
+export function etiquetas(v: Pick<Vaga, "work_mode" | "contract" | "seniority">): string[] {
+  return linhaTipo(v).split(" · ");
+}
+
 export function fontes(sources: string[]): string {
   return sources.map((s) => FONTES[s] ?? s).join(", ");
 }
