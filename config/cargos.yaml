@@ -15,3 +15,40 @@ cargos:
   - {canonico: analista de recursos humanos, area: Recursos humanos, sinonimos: [analista de recursos humanos, analista de rh]}
   - {canonico: motorista, area: Transporte, sinonimos: [motorista]}
   - {canonico: estoquista, area: Logística, sinonimos: [estoquista]}
+  # os termos do catálogo de busca (29/11), cada um como cargo da sua área
+  - {canonico: designer, area: Marketing e comunicação, sinonimos: [designer]}
+  - {canonico: consultor de vendas, area: Comercial e vendas, sinonimos: [consultor de vendas]}
+  - {canonico: representante comercial, area: Comercial e vendas, sinonimos: [representante comercial]}
+  - {canonico: operador de telemarketing, area: Atendimento, sinonimos: [operador de telemarketing]}
+  - {canonico: assistente de RH, area: Recursos humanos, sinonimos: [assistente de RH]}
+  - {canonico: analista de recrutamento, area: Recursos humanos, sinonimos: [analista de recrutamento]}
+  - {canonico: departamento pessoal, area: Recursos humanos, sinonimos: [departamento pessoal]}
+  - {canonico: auxiliar contábil, area: Financeiro e contábil, sinonimos: [auxiliar contábil]}
+  - {canonico: desenvolvedor, area: Tecnologia, sinonimos: [desenvolvedor]}
+  - {canonico: suporte técnico, area: Tecnologia, sinonimos: [suporte técnico]}
+  - {canonico: analista de sistemas, area: Tecnologia, sinonimos: [analista de sistemas]}
+  - {canonico: auxiliar de logística, area: Logística, sinonimos: [auxiliar de logística]}
+  - {canonico: almoxarife, area: Logística, sinonimos: [almoxarife]}
+  - {canonico: entregador, area: Transporte, sinonimos: [entregador]}
+  - {canonico: auxiliar de serviços gerais, area: Serviços gerais, sinonimos: [auxiliar de serviços gerais]}
+  - {canonico: porteiro, area: Serviços gerais, sinonimos: [porteiro]}
+  - {canonico: zelador, area: Serviços gerais, sinonimos: [zelador]}
+  - {canonico: professor, area: Educação, sinonimos: [professor]}
+  - {canonico: auxiliar de classe, area: Educação, sinonimos: [auxiliar de classe]}
+  - {canonico: técnico de enfermagem, area: Saúde, sinonimos: [técnico de enfermagem]}
+  - {canonico: enfermeiro, area: Saúde, sinonimos: [enfermeiro]}
+  - {canonico: engenheiro civil, area: Engenharia, sinonimos: [engenheiro civil]}
+  - {canonico: engenheiro de produção, area: Engenharia, sinonimos: [engenheiro de produção]}
+  - {canonico: auxiliar de produção, area: Indústria e produção, sinonimos: [auxiliar de produção]}
+  - {canonico: operador de máquinas, area: Indústria e produção, sinonimos: [operador de máquinas]}
+  - {canonico: mecânico, area: Indústria e produção, sinonimos: [mecânico]}
+  - {canonico: pedreiro, area: Construção civil, sinonimos: [pedreiro]}
+  - {canonico: eletricista, area: Construção civil, sinonimos: [eletricista]}
+  - {canonico: mestre de obras, area: Construção civil, sinonimos: [mestre de obras]}
+  - {canonico: cozinheiro, area: Alimentação e hotelaria, sinonimos: [cozinheiro]}
+  - {canonico: garçom, area: Alimentação e hotelaria, sinonimos: [garçom]}
+  - {canonico: camareira, area: Alimentação e hotelaria, sinonimos: [camareira]}
+  - {canonico: repositor, area: Varejo, sinonimos: [repositor]}
+  - {canonico: fiscal de loja, area: Varejo, sinonimos: [fiscal de loja]}
+  - {canonico: assistente jurídico, area: Jurídico, sinonimos: [assistente jurídico]}
+  - {canonico: advogado, area: Jurídico, sinonimos: [advogado]}

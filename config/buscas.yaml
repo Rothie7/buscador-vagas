@@ -1,11 +1,72 @@
 # O que cada rodada de coleta busca (esquema em documentacao/DOC-03 §10; chaves em DOC-07 §3).
 # Cada termo vira uma busca por escopo da fonte: rj (estado do Rio) e remoto_br (remotas do Brasil).
 
-areas:   # catálogo de termos por área [EM ABERTO: EA-05]; por ora só os exemplos do Renan
+areas:   # catálogo de termos por área proposto em 27/11 e posto em uso pelo Renan em 29/11 [EM ABERTO: EA-05, revisar com a usuária]
   Administrativo:
     - assistente administrativo
+    - auxiliar administrativo
+    - recepcionista
   Marketing e comunicação:
-    - marketing
+    - analista de marketing
+    - social media
+    - designer
+  Comercial e vendas:
+    - vendedor
+    - consultor de vendas
+    - representante comercial
+  Atendimento:
+    - atendente
+    - operador de telemarketing
+  Recursos humanos:
+    - assistente de RH
+    - analista de recrutamento
+    - departamento pessoal
+  Financeiro e contábil:
+    - assistente financeiro
+    - auxiliar contábil
+  Tecnologia:
+    - desenvolvedor
+    - suporte técnico
+    - analista de sistemas
+  Logística:
+    - auxiliar de logística
+    - estoquista
+    - almoxarife
+  Transporte:
+    - motorista
+    - entregador
+  Serviços gerais:
+    - auxiliar de serviços gerais
+    - porteiro
+    - zelador
+  Educação:
+    - professor
+    - auxiliar de classe
+  Saúde:
+    - técnico de enfermagem
+    - enfermeiro
+  Engenharia:
+    - engenheiro civil
+    - engenheiro de produção
+  Indústria e produção:
+    - auxiliar de produção
+    - operador de máquinas
+    - mecânico
+  Construção civil:
+    - pedreiro
+    - eletricista
+    - mestre de obras
+  Alimentação e hotelaria:
+    - cozinheiro
+    - garçom
+    - camareira
+  Varejo:
+    - operador de caixa
+    - repositor
+    - fiscal de loja
+  Jurídico:
+    - assistente jurídico
+    - advogado
 
 coleta:
   parar_apos_conhecidas: 20   # SP-01 P5: N vagas conhecidas seguidas encerram a busca
