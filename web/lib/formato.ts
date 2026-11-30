@@ -58,7 +58,8 @@ export function local(v: Pick<Vaga, "work_mode" | "city" | "state" | "region" | 
 export function linhaTipo(v: Pick<Vaga, "work_mode" | "contract" | "seniority">): string {
   const partes = [MODALIDADE_NO_CARD[v.work_mode] ?? v.work_mode];
   if (v.contract !== "nao_informado" && CONTRATOS[v.contract]) partes.push(CONTRATOS[v.contract]);
-  if (SENIORIDADES[v.seniority]) partes.push(SENIORIDADES[v.seniority]);
+  const nivel = SENIORIDADES[v.seniority];
+  if (nivel && !partes.includes(nivel)) partes.push(nivel); // estágio é contrato e nível: aparece uma vez
   return partes.join(" · ");
 }
 

@@ -56,6 +56,10 @@ describe("§5 card", () => {
       .toBe("Modalidade não informada");
   });
 
+  it("estágio como contrato e como nível aparece uma vez só", () => {
+    expect(linhaTipo({ work_mode: "presencial", contract: "estagio", seniority: "estagio" })).toBe("Presencial · Estágio");
+  });
+
   it("linha 8: a data pela precisão (DOC-03 §3.2)", () => {
     expect(data({ published_at: h(50), date_precision: "exata" }, AGORA)).toBe("postada há 2 dias");
     expect(data({ published_at: h(50), date_precision: "relativa" }, AGORA)).toBe("postada há cerca de 2 dias");
