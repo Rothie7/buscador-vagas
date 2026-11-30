@@ -139,7 +139,7 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 10</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 11</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
@@ -155,25 +155,25 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2: Gupy (T2.1, T2.2), normalização (T2.4) e deduplicação com gravação em <code>jobs</code> (T2.5) prontas, com 188 testes verdes. Falta o aceite: ligar a Gupy e fazer a primeira rodada real. A Jooble espera o acesso ao Brasil (EA-02).</p>
+      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2 aceita em 29/11, só com a Gupy: a primeira rodada real gravou 103 vagas do RJ e remotas na lista, e descartou 13 de banco de talentos. A Gupy roda todo dia às 06:17. A Jooble espera o acesso ao Brasil (EA-02).</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
       <ol>
         <li>Responder as perguntas abertas que são dele.</li>
         <li>Responder ao e-mail da Jooble pedindo acesso às vagas do Brasil (EA-02).</li>
-        <li>Autorizar o aceite da onda 2 só com a Gupy (a Jooble entra quando sair o acesso ao Brasil).</li>
+        <li>Criar o projeto na Vercel e escolher o provedor de e-mail do link mágico (EA-03).</li>
       </ol>
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Ligar a Gupy em <code>buscas.yaml</code> e rodar <code>coletar</code> no GitHub: as vagas reais do RJ chegam a <code>jobs</code> (aceite da onda 2). Depois, onda 3: o site.</p>
+      <p>Onda 3: o site (SP-05), com link mágico, lista com filtros e saúde.</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
-    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill wait">em curso</span><span class="d">Gupy, normalização e deduplicação prontas; falta a primeira rodada real. Jooble espera o acesso ao Brasil (EA-02).</span></div>
+    <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill ok">aceita em 29/11</span><span class="d">Só com a Gupy: 116 vagas lidas, 103 na lista, 13 de banco de talentos descartadas, nenhuma presencial de fora do RJ.</span></div>
     <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill todo">a fazer</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
     <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
@@ -183,6 +183,14 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 11 (29/11): onda 2 aceita, primeiras vagas reais</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>Gupy ligada; a primeira rodada no GitHub leu 116 vagas e pôs 103 na lista: 74 presenciais, 14 híbridas e 15 remotas, todas com empresa e trecho, 9 com salário.</li>
+      <li>Nenhuma vaga presencial ou híbrida de fora do RJ entrou (a consulta do aceite deu 0). As do RJ ficam com região «Não identificada» até a divisão das regiões (EA-04).</li>
+      <li>Aceite feito só com a Gupy, com o ok do Renan; a Jooble entra quando sair o acesso ao Brasil.</li>
+    </ul>
+  </div>
   <h3>Versão 10 (29/11): deduplicação e gravação da vaga</h3>
   <div class="mudou">
     <ul class="lista">
@@ -473,7 +481,7 @@ stateDiagram-v2
     <table>
       <thead><tr><th>Fonte</th><th>Onda</th><th>Como coletar</th><th>Data</th><th>Situação</th></tr></thead>
       <tbody>
-        <tr><td>Gupy</td><td class="num">2</td><td>Busca do portal (estado, remoto, ordem por data)</td><td>exata</td><td><span class="pill ok">coletor pronto</span></td></tr>
+        <tr><td>Gupy</td><td class="num">2</td><td>Busca do portal (estado, remoto, ordem por data)</td><td>exata</td><td><span class="pill ok">ligada, roda todo dia</span></td></tr>
         <tr><td>Adzuna</td><td class="num">-</td><td>Saiu: sem plano gratuito (AD-26)</td><td>-</td><td><span class="pill bad">fora</span></td></tr>
         <tr><td>Jooble</td><td class="num">2</td><td>API oficial, 100 pedidos por dia</td><td>atualização</td><td><span class="pill wait">falta o acesso ao Brasil · EA-02</span></td></tr>
         <tr><td>Indeed</td><td class="num">4</td><td>JobSpy</td><td>exata</td><td><span class="pill todo">a fazer · EA-13</span></td></tr>

@@ -11,10 +11,10 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
 
 ## RETOMAR AQUI (29/11/2026)
 
-- **Ondas 0 e 1 fechadas.**
-- **Onda 2:** T2.1, T2.2 (Gupy), T2.4 (normalização) e T2.5 (deduplicação e gravação em `jobs`: `collector/dedup.py`, `collector/normalize/run.py` e `repo.py`; `python -m collector.normalize` e `python -m collector.reprocess`) prontas. Banco de talentos fora (EF-11, migração 003 aplicada). Suíte: 188 verdes; as sabotagens de SP-01, SP-03 e SP-04 pegas.
-- **Falta para o aceite da onda 2:** ligar a Gupy em `config/buscas.yaml`, rodar `coletar` no GitHub e conferir `jobs` (a consulta do aceite em DOC-08 §4). A Jooble espera o acesso ao Brasil (EA-02); pelo risco de DOC-08 §6, o aceite pode sair só com a Gupy, com o ok do Renan.
-- **Depende do Renan:** ok para o aceite só com a Gupy; EA-02 (e-mail à Jooble); EA-04 e EA-05 com a usuária.
+- **Ondas 0, 1 e 2 fechadas.** Onda 2 aceita só com a Gupy (ok do Renan em 29/11; risco de DOC-08 §6): `coletar` no GitHub (execução 46326787817) leu 116 vagas, gravou 103 em `jobs` e descartou 13 de banco de talentos; a consulta do aceite de DOC-08 §4 deu 0. A Gupy fica ligada e roda todo dia às 06:17.
+- **Números da primeira rodada:** 74 presenciais, 14 híbridas, 15 remotas; 88 do RJ com região «Não identificada» (EA-04) e 15 remotas; todas com empresa e trecho, 9 com salário. A normalização levou 90 s para 116 brutas (0,8 s cada, ida e volta ao banco por bruta); medir de novo com o catálogo inteiro (EA-05).
+- **Próximo: onda 3, o site** (SP-05): Next.js na Vercel, link mágico, lista com filtros, saúde. Precisa da EA-03 (SMTP próprio) para o login da usuária; até lá só o Renan entra.
+- **Depende do Renan:** projeto na Vercel; EA-03 (provedor de e-mail); EA-02 (Jooble); EA-04 e EA-05 com a usuária.
 
 ## Princípios
 
@@ -38,7 +38,7 @@ Sem IA; infraestrutura gratuita; fonte isolada; o banco é a única fronteira; c
 | SP-03 | Normalização | DOC-03 | 1.2 | aprovado |
 | SP-04 | Deduplicação e gravação da vaga | SP-03 | 1.1 | aprovado |
 | SP-05 | Interface do site | DOC-03, DOC-06 | 1.0 | aprovado |
-| arquitetura.html | O artefato central: | todos | 10 | publicado |
+| arquitetura.html | O artefato central: | todos | 11 | publicado |
 
 Histórico em `historico/`: o desenho inicial, a cópia que estava no Desktop e os resumos das três revisões técnicas.
 
