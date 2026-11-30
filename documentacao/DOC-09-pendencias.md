@@ -1,6 +1,6 @@
 # DOC-09 - Pendências
 Projeto: buscador-vagas
-Versão: 0.6 (viva)
+Versão: 0.7 (viva)
 Data: 2026-11-28
 Papel: toda lacuna real, com dono e o que ela bloqueia, para que nenhuma vire valor inventado.
 Consumidores: o Renan, que responde; quem codifica, que não pode supor.
@@ -26,6 +26,7 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EA-10 | Vaga não remota de busca `rj` sem cidade reconhecida | Renan | SP-03 R7 regra 6 | entra como `Não identificada` | manter: a busca `rj` pediu vagas do estado do Rio |
 | EA-11 | Se a gravação diária conta como atividade para o Supabase não pausar o projeto gratuito | equipe técnica | nada; risco de operação | DOC-07 §4 | observar nas 2 primeiras semanas da onda 1 |
 | EA-13 | Se o JobSpy cabe no contrato de SP-01 (devolve tudo de uma vez, cliente HTTP próprio) | equipe técnica | onda 4 (Indeed) | Indeed sem coletor | conferir na onda 4; alternativa: pedido direto |
+| EA-16 | Quando a busca roda: o Renan prefere só um botão no site («1 única busca entregou umas mil vagas, isso dá para divulgar a semana inteira»); espera a resposta da Milena | Renan e a usuária | AD-07, DOC-07 §2, SP-05 | todo dia às 06:17, automática (como hoje) | botão no site que pede ao GitHub a rodada |
 
 **Detalhe da EA-04.** Proposta: as 8 regiões de governo do estado (Metropolitana, Noroeste, Norte, Serrana, Baixadas Litorâneas, Médio Paraíba, Centro-Sul, Costa Verde), com a Metropolitana dividida em Capital, Baixada Fluminense e Leste Metropolitano. A lista de municípios de cada região DEVE sair da fonte oficial, nunca escrita de memória.
 
