@@ -1,10 +1,10 @@
 # SP-02 - Fontes
 Projeto: buscador-vagas
-Versão: 1.2 (aprovada)
+Versão: 1.3 (aprovada)
 Data: 2026-11-28
 Papel: especificar, por fonte, como buscar, como ler cada campo e o que se sabe e não se sabe dela.
 Consumidores: quem codifica `collector/sources/*.py` e o `extract` que alimenta SP-03.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26). v1.3 (2026-11-29): InfoJobs, Sólides e LinkedIn adiantados para a onda 3 a pedido do Renan, com endereço, escopos, ordem e campos (§3, §4.1).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Fontes do MVP); planilha das 18 fontes; testes de 27/11; revisão técnica 2, itens 6 e 9.
 Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -32,11 +32,22 @@ Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
 | Jooble | 2 | `POST jooble.org/api/{chave}` com `keywords`, `location`, `page`; limite de 100 pedidos por dia | `rj`: `location=Rio de Janeiro` [EM ABERTO: EA-02]; sem `remoto_br` (o limite não cabe) | da fonte | `id` | `link` | `updated`, `atualizacao` | chave do índice internacional; falta o acesso ao Brasil (EA-02) |
 | Indeed | 4 | JobSpy [EM ABERTO: EA-13] | a confirmar | por data (`hours_old`) | `id` | `job_url` | `date_posted`, `exata` | a fazer |
 | Catho | 4 | páginas `catho.com.br/vagas/{termo}/{cidade-uf}/` | `rj`: por cidade; `remoto_br`: a confirmar | da fonte | a confirmar | URL da vaga | a confirmar | a fazer |
-| InfoJobs | 4 | páginas de busca | a confirmar | da fonte | a confirmar | URL da vaga | «há N dias», `relativa` | a fazer |
-| Sólides | 4 | MCP público `mcp.solides.com.br/ats/candidate` [EM ABERTO: EA-14] | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | a fazer |
-| LinkedIn | 4 | endpoint de convidado `linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=&location=&start=` | `rj`: `location=Rio de Janeiro`; `remoto_br`: `f_WT=2` (a confirmar) | da fonte | id do card | `linkedin.com/jobs/view/{id}` | `<time datetime>`, `exata` | a fazer; se o IP do GitHub for bloqueado, roda na máquina local |
+| InfoJobs | 3 (adiantada) | `GET infojobs.com.br/vagas-de-emprego-{termo, espaços como +}-em-rio-janeiro.aspx?campo=griddate&orden=desc&Page={n}` (HTML) | `rj` só (sem filtro de remoto) | por data | o número no link (`__{id}.aspx`) | link da vaga | `js_date` do card (data e hora), `exata` | onda 3 |
+| Sólides | 3 (adiantada) | `GET vagas.solides.com.br/vagas/{termo em slug}/RJ?page={n}` (a lista vem no payload da página, `initialData.data`) | `rj` só | `createdAt` decrescente | `id` | `{slug}.vagas.solides.com.br/vaga/{id}` | `createdAt` (dia), `exata` | onda 3 (EF-12) |
+| LinkedIn | 3 (adiantada) | endpoint de convidado `linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search` (ver abaixo da tabela) | `rj`: `location=Rio de Janeiro, Brazil`; `remoto_br`: `location=Brazil&f_WT=2` (`REMOTO_POR_FILTRO = True`) | sem ordem garantida | `data-entity-urn` | `linkedin.com/jobs/view/{id}` | `<time datetime>` (dia), `exata` | onda 3; ver abaixo da tabela |
+
+**LinkedIn, detalhe.** Parâmetros `keywords`, `location`, `start` e `f_TPR`; página de 10 vagas (`start` de 10 em 10); `f_TPR=r604800` limita à última semana. O endpoint recusa com 429 depois de poucos pedidos seguidos: intervalo longo entre pedidos e poucas páginas por busca; bloqueado, aparece na saúde e as outras fontes seguem.
 
 ## 4. Campos extraídos (`Extracted`)
+
+### 4.1 Fontes da onda 3 (InfoJobs, Sólides, LinkedIn)
+
+Campos que não aparecem aqui vêm `None`; `salary_is_predicted` é `False`; `state_uf` vem da fonte quando ela dá a sigla.
+
+- **Payload das fontes em HTML** (InfoJobs, LinkedIn): o HTML do card, sem alteração (`{"html": ...}`, CQ-03-03); o `extract` lê dele.
+- **InfoJobs** (HTML do card): `title` = título do card; `company` = nome da empresa (sem o selo de verificada); `city` e `state_uf` = o texto «Cidade - UF»; `work_mode_hint` = «Presencial», «Híbrido» ou «Home office» do card; `snippet` e `text_for_rules` = título e trecho do card; salário só pelo texto (R6); `published_at` = o `data-value` do elemento `js_date` do card («2026/11/27 04:51:00», hora de Brasília); `url` = `https://www.infojobs.com.br` + o link.
+- **Sólides** (`initialData.data[]`): `title`; `company` = `companyName`; `city` = `city.name`; `state_uf` = `state.code`; `work_mode_hint` = `jobType` (`presencial`, `hibrido`, `remoto`), e `homeOffice` verdadeiro conta como `remoto`; `contract_hint` = o `name` do primeiro item de `recruitmentContractType` («CLT», «Jovem Aprendiz», «Temporário»); `salary_min_num` e `salary_max_num` = `salary.initialRange` e `salary.finalRange` quando maiores que zero; `snippet` = None (a descrição vem por referência a um pedaço que a página não entrega inteiro; CQ-SP02-06); `url` = `https://{slug}.vagas.solides.com.br/vaga/{id}` (o `redirectLink` vem sem o domínio); `published_at` = `createdAt`.
+- **LinkedIn** (HTML do card): `title`, `company`, `location_text` = «Cidade, UF» (ou «Rio de Janeiro e Região»), de onde saem `city` e `state_uf`; sem trecho (a listagem não traz); `url` = `https://www.linkedin.com/jobs/view/{id}`; `published_at` = `<time datetime>`.
 
 A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)` de cada fonte lê só o payload e devolve os campos abaixo. Campo que a fonte não tem vem `None`.
 

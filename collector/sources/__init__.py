@@ -7,13 +7,16 @@ depois acrescente a fábrica dela em FACTORIES.
 from __future__ import annotations
 
 from collector.run import Factory
-from collector.sources import gupy, teste
+from collector.sources import gupy, infojobs, linkedin, solides, teste
 
 # nome da fonte -> função que recebe a config da fonte e a da coleta e devolve o coletor
 FACTORIES: dict[str, Factory] = {
     "gupy": gupy.factory,
+    "solides": solides.factory,
+    "infojobs": infojobs.factory,
+    "linkedin": linkedin.factory,
     "teste": teste.factory,   # só roda com --fonte-de-teste (DOC-08 §2)
 }
 
 # nome da fonte -> módulo, com extract(payload) e REMOTO_POR_FILTRO, para a normalização
-MODULES = {"gupy": gupy, "teste": teste}
+MODULES = {"gupy": gupy, "solides": solides, "infojobs": infojobs, "linkedin": linkedin, "teste": teste}

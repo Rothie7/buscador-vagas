@@ -2,8 +2,11 @@
 # Só entram valores vistos em exemplo gravado (SP-02 CQ-SP02-04).
 modalidade:
   gupy: {on-site: presencial, hybrid: hibrido, remote: remoto}
+  solides: {presencial: presencial, hibrido: hibrido, remoto: remoto}
+  infojobs: {Presencial: presencial}
 contrato:
   gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo}
+  solides: {CLT: clt, Jovem Aprendiz: aprendiz, Temporário: temporario}
 # valores da fonte que marcam banco de talentos: a vaga é descartada (SP-03 §5; EF-11)
 banco_de_talentos:
   gupy: [vacancy_type_talent_pool]

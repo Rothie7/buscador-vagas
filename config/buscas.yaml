@@ -81,6 +81,6 @@ fontes:
   jooble:   { ligada: false, intervalo_s: 2.0, max_paginas: 1, escopos: [rj], parar_por_conhecidas: false }  # 100 pedidos/dia (AD-26); falta o acesso ao Brasil (EA-02)
   indeed:   { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: true }
   catho:    { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: false }
-  infojobs: { ligada: false, intervalo_s: 3.0, parar_por_conhecidas: false }
-  solides:  { ligada: false, intervalo_s: 1.0, parar_por_conhecidas: false }   # ordem a confirmar (EA-14)
-  linkedin: { ligada: false, intervalo_s: 5.0, parar_por_conhecidas: false }
+  infojobs: { ligada: true,  intervalo_s: 2.0, max_paginas: 2, escopos: [rj], parar_por_conhecidas: true }   # HTML ordenado por data (SP-02 §4.1)
+  solides:  { ligada: true,  intervalo_s: 1.5, max_paginas: 2, escopos: [rj], parar_por_conhecidas: true }   # createdAt decrescente (EF-12)
+  linkedin: { ligada: true,  intervalo_s: 8.0, max_paginas: 1, parar_por_conhecidas: false }  # recusa com 429: devagar e 1 página por busca

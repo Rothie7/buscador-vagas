@@ -24,7 +24,7 @@ Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`
 | 1 | Uma rodada manual no Actions, com a fonte de teste, grava `raw_jobs` e `collector_runs` no Supabase real | onda 0; Supabase |
 | 2 | Gupy e Jooble gravam vagas normalizadas e deduplicadas em `jobs` (AD-26) | onda 1; EA-04; EA-02 (Jooble no Brasil) |
 | 3 | A usuária entra pelo link mágico e filtra as vagas; o Renan vê a saúde | onda 2; EA-03 |
-| 4 | Jooble, Indeed, Catho, InfoJobs, Sólides e LinkedIn | onda 3; EA-13; EA-14 |
+| 4 | Indeed e Catho (InfoJobs, Sólides e LinkedIn foram adiantados para a onda 3 pelo Renan em 29/11) | onda 3; EA-13; EA-14 |
 | 5 | Retenção automática | onda 4; EA-09 |
 
 **Fonte de teste.** Coletor `teste` em `collector/sources/teste.py`, que devolve 3 vagas fixas sem rede; ligado só por entrada do `workflow_dispatch`. Depois do aceite da onda 1, suas linhas são apagadas (`delete from raw_jobs where source = 'teste'` e o mesmo em `collector_runs`).
