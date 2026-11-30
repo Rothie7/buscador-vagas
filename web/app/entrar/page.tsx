@@ -1,7 +1,7 @@
 // Tela de entrar (SP-05 §3): nunca diz se o e-mail está na lista (CQ-SP05-01).
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { clienteDoServidor } from "@/lib/supabase/servidor";
+import { createClient } from "@supabase/supabase-js";
 import { TEXTO } from "@/lib/textos";
 
 async function enviar(form: FormData) {
@@ -10,9 +10,12 @@ async function enviar(form: FormData) {
   if (email) {
     const h = await headers();
     const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
-    const sb = await clienteDoServidor();
+    // fluxo implícito: a sessão vem no próprio link, que funciona em qualquer aparelho e navegador (SP-05 §3)
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+      auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false },
+    });
     // shouldCreateUser: false — o cadastro aberto fica desligado (CQ-06-02); erro não é mostrado
-    await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${origem}/auth/callback` } });
+    await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${origem}/auth/fragmento` } });
   }
   redirect("/entrar?enviado=1");
 }
