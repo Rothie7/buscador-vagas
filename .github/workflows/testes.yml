@@ -18,3 +18,21 @@ jobs:
         run: python -m collector.segredos
       # Sem DATABASE_URL aqui, os testes de banco são pulados e o pytest diz quantos (-rs).
       - run: pytest -q -rs
+
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run regioes
+      - run: npx tsc --noEmit
+      - run: npx vitest run

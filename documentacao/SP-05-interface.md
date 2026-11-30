@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.0 (aprovada)
+Versão: 1.1 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -97,7 +97,7 @@ Mostra todo campo que a vaga tiver; campo ausente não aparece.
 |---|---|---|
 | Última rodada | data, hora e duração (do primeiro `started_at` ao último `finished_at` do mesmo `batch_id`) | `collector_runs` |
 | Por fonte | última passagem: status, lidas, novas, buscas com erro, erro; as 7 últimas em linha | `collector_runs` |
-| Classificação | vagas brutas esperando classificação (`normalized_at` nulo ou anterior a `last_seen_at`); data e hora da última classificação (o maior `normalized_at`) | `raw_jobs` |
+| Classificação | vagas brutas esperando classificação (`normalized_at` nulo ou anterior a `last_seen_at`); data e hora da última classificação (o maior `normalized_at`) | a função `saude_classificacao()` (DOC-05 §2.3), pelo `rpc` |
 | Banco | tamanho em MB e a fração dos 500 MB | a função `db_size_bytes()` (DOC-05 §2), pelo `rpc` |
 | Vagas | total; novas nas últimas 24 horas; descartes nas últimas 24 horas por motivo | `jobs`; `raw_jobs` com `discard_reason` e `normalized_at` |
 

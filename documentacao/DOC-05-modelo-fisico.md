@@ -1,10 +1,10 @@
 # DOC-05 - Modelo de dados físico
 Projeto: buscador-vagas
-Versão: 1.2 (aprovada)
+Versão: 1.3 (aprovada)
 Data: 2026-11-28
 Papel: o esquema do banco tal como será criado; a migração copia este DDL.
 Consumidores: quem escreve `db/migrations/`.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11). v1.3 (2026-11-29, na onda 3): §2.3, migração 004 (`saude_classificacao()`).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-03 §3 a §5; revisão técnica 2, itens 7 e 10.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -155,6 +155,33 @@ O Renan decidiu em 29/11 que vaga de banco de talentos fica fora da lista (EF-11
 
 ```sql
 alter type discard_reason add value if not exists 'banco_de_talentos';
+```
+
+### 2.3 Migração 004: números da classificação para a saúde
+
+A página de saúde mostra as vagas brutas esperando classificação e a hora da última (SP-05 §6). A API do Supabase não compara duas colunas (`normalized_at < last_seen_at`), então a conta mora numa função, como a `db_size_bytes`, executável só pela chave de serviço (CQ-05-10):
+
+```sql
+create function saude_classificacao()
+    returns table (pendentes bigint, pendente_mais_antiga timestamptz, ultima_classificacao timestamptz)
+    language sql stable security definer set search_path = public
+    as $$
+        select count(*) filter (where normalized_at is null or normalized_at < last_seen_at),
+               min(last_seen_at) filter (where normalized_at is null or normalized_at < last_seen_at),
+               max(normalized_at)
+          from raw_jobs
+    $$;
+
+revoke execute on function saude_classificacao() from public;
+do $$
+begin
+    if exists (select 1 from pg_roles where rolname = 'anon') then
+        revoke execute on function saude_classificacao() from anon, authenticated;
+    end if;
+    if exists (select 1 from pg_roles where rolname = 'service_role') then
+        grant execute on function saude_classificacao() to service_role;
+    end if;
+end $$;
 ```
 
 A tabela `schema_migrations` também é criada por `collector.migrate` antes de aplicar o primeiro arquivo, com o mesmo DDL. Por isso as duas criações usam `if not exists`: a migração `001` roda depois da criação feita pelo `migrate` e não DEVE falhar por a tabela já existir.

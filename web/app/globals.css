@@ -1,0 +1,77 @@
+:root {
+  --fundo: #f6f7f8;
+  --cartao: #ffffff;
+  --texto: #1b2328;
+  --suave: #5b6b74;
+  --borda: #dfe4e7;
+  --marca: #1d5a7a;
+  --verde: #2e7d4f;
+  --amarelo: #9a6a00;
+  --vermelho: #b42318;
+  --cinza: #8a979f;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  font-size: 15px;
+  line-height: 1.45;
+}
+a { color: var(--marca); }
+main { max-width: 980px; margin: 0 auto; padding: 16px; }
+header.topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+header.topo h1 { font-size: 22px; margin: 8px 0; }
+header.topo nav { display: flex; gap: 14px; font-size: 14px; }
+
+.entrar { max-width: 380px; margin: 12vh auto; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 24px; }
+.entrar h1 { margin-top: 0; font-size: 22px; }
+.entrar label { display: block; font-size: 14px; color: var(--suave); margin-bottom: 6px; }
+.entrar input { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--borda); border-radius: 6px; }
+button, .botao {
+  font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 10px 14px;
+  background: var(--marca); color: #fff; text-decoration: none; display: inline-block;
+}
+.entrar button { width: 100%; margin-top: 12px; }
+.aviso { margin-top: 14px; font-size: 14px; color: var(--suave); }
+.erro { color: var(--vermelho); }
+
+details.filtros { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 14px; margin: 8px 0 14px; }
+details.filtros summary { cursor: pointer; font-weight: 600; }
+.grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 10px; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+fieldset label { display: block; font-size: 14px; }
+fieldset .conta { color: var(--suave); }
+.acoes { margin-top: 12px; display: flex; gap: 12px; align-items: center; }
+
+.resumo { color: var(--suave); font-size: 14px; margin: 6px 0 10px; }
+.cards { display: grid; gap: 10px; }
+.card { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 12px 14px; display: grid; gap: 3px; }
+.card .t { font-weight: 600; font-size: 16px; }
+.card .l { font-size: 14px; }
+.card .s { font-size: 14px; color: var(--suave); }
+.card .ver { justify-self: start; margin-top: 6px; }
+.selo { font-size: 12px; background: #e2f0e6; color: var(--verde); border-radius: 999px; padding: 1px 8px; margin-left: 6px; font-weight: 600; }
+.paginas { display: flex; justify-content: space-between; margin: 16px 0; }
+.vazio { background: var(--cartao); border: 1px dashed var(--borda); border-radius: 10px; padding: 20px; color: var(--suave); }
+
+.faixa { background: #fde8e6; color: var(--vermelho); border: 1px solid #f4c3bd; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-weight: 600; }
+.blocos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.bloco { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 12px; }
+.bloco h2 { font-size: 14px; margin: 0 0 6px; color: var(--suave); text-transform: uppercase; letter-spacing: .03em; }
+table { width: 100%; border-collapse: collapse; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); font-size: 14px; vertical-align: top; }
+th { background: #eef2f4; }
+.cor { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; color: #fff; }
+.cor.vermelho { background: var(--vermelho); }
+.cor.amarelo { background: var(--amarelo); }
+.cor.cinza { background: var(--cinza); }
+.cor.verde { background: var(--verde); }
+.historico span { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 2px; }
+.erro-texto { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12px; color: var(--suave); max-height: 6em; overflow: auto; }
+
+header.topo nav form { display: inline; }
+button.link { background: none; color: var(--marca); padding: 0; text-decoration: underline; }

@@ -7,3 +7,6 @@ node_modules/
 .next/
 .env.*
 !.env.example
+# gerado de config/regioes-rj.yaml no dev e no build
+web/lib/regioes.json
+web/next-env.d.ts
