@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ehMantenedor, lerLista, temAcesso } from "../lib/acesso";
 import { filtroRegiao, inicioDoPeriodo, lerFiltros, urlDe } from "../lib/filtros";
-import { data, ehNova, linhaTipo, local, salario, textoParaCopiar } from "../lib/formato";
+import { data, ehNova, linhaTipo, local, salario, seloData, textoParaCopiar } from "../lib/formato";
 import { classificacaoParada, corDaFonte, semRodada36h, type Passagem } from "../lib/saude";
 
 const AGORA = new Date("2026-11-30T12:00:00Z");
@@ -67,9 +67,14 @@ describe("§5 card", () => {
     expect(data({ published_at: h(3), date_precision: "primeira_vez_vista" }, AGORA)).toBe("vista hoje");
   });
 
-  it("selo nova: first_seen_at nas últimas 24 horas", () => {
-    expect(ehNova(h(23), AGORA)).toBe(true);
-    expect(ehNova(h(25), AGORA)).toBe(false);
+  it("CQ-SP05-15: nova = publicada há no máximo 48 horas, e o selo diz os dias", () => {
+    expect(ehNova({ published_at: h(47), date_precision: "exata" }, AGORA)).toBe(true);
+    expect(ehNova({ published_at: h(49), date_precision: "exata" }, AGORA)).toBe(false);
+    expect(ehNova({ published_at: h(2), date_precision: "primeira_vez_vista" }, AGORA)).toBe(false);
+    expect(seloData({ published_at: h(3), date_precision: "exata" }, AGORA)).toEqual({ nova: true, texto: "Nova · postada hoje" });
+    expect(seloData({ published_at: h(30), date_precision: "exata" }, AGORA)).toEqual({ nova: true, texto: "Nova · há 1 dia" });
+    expect(seloData({ published_at: h(24 * 5 + 2), date_precision: "exata" }, AGORA)).toEqual({ nova: false, texto: "Postada há 5 dias" });
+    expect(seloData({ published_at: h(24 * 3), date_precision: "atualizacao" }, AGORA).texto).toBe("Atualizada há 3 dias");
   });
 });
 

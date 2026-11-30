@@ -108,7 +108,8 @@ button.secundario:hover, a.secundario:hover { border-color: var(--marca); color:
 }
 .card .linha-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .card .area { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
-.selo-nova { background: var(--amarelo-fundo); color: var(--amarelo-texto); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.selo-nova { background: var(--amarelo-fundo); color: var(--amarelo-texto); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.selo-data { background: #F1F3F9; color: var(--texto-2); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
 .card h2 { margin: 0; font-weight: 800; font-size: 19px; line-height: 1.25; }
 .card .empresa { margin-top: 4px; font-size: 14px; color: var(--suave); }
 .card .local { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }

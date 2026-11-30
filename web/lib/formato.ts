@@ -43,8 +43,20 @@ export function salario(v: Pick<Vaga, "salary_min" | "salary_max" | "salary_peri
   return v.salary_text;
 }
 
-export function ehNova(firstSeenAt: string, agora: Date): boolean {
-  return agora.getTime() - new Date(firstSeenAt).getTime() <= DIA;
+/** CQ-SP05-15: «Nova» = publicada há no máximo 48 horas, pela data da fonte (não pela primeira vez vista). */
+export function ehNova(v: Pick<Vaga, "published_at" | "date_precision">, agora: Date): boolean {
+  if (v.date_precision === "primeira_vez_vista") return false;
+  return agora.getTime() - new Date(v.published_at).getTime() <= 2 * DIA;
+}
+
+/** O selo de data do card (SP-05 §5, linha 1). */
+export function seloData(v: Pick<Vaga, "published_at" | "date_precision">, agora: Date): { nova: boolean; texto: string } {
+  if (ehNova(v, agora)) {
+    const dias = Math.floor((agora.getTime() - new Date(v.published_at).getTime()) / DIA);
+    return { nova: true, texto: dias <= 0 ? "Nova · postada hoje" : `Nova · há ${dias} ${dias === 1 ? "dia" : "dias"}` };
+  }
+  const t = data(v, agora);
+  return { nova: false, texto: t.charAt(0).toUpperCase() + t.slice(1) };
 }
 
 export function local(v: Pick<Vaga, "work_mode" | "city" | "state" | "region" | "location_text">): string | null {

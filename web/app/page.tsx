@@ -1,7 +1,7 @@
 // Lista de vagas (SP-05 §4, §5 e o visual aprovado em §5.2).
 import { buscarVagas } from "@/lib/dados";
 import { lerFiltros, OPCOES, POR_PAGINA, urlDe, type Filtros, type Params } from "@/lib/filtros";
-import { data, ehNova, etiquetas, fontes, local, salario, textoParaCopiar, type Vaga } from "@/lib/formato";
+import { etiquetas, fontes, local, salario, seloData, textoParaCopiar, type Vaga } from "@/lib/formato";
 import { exigirAcesso } from "@/lib/sessao";
 import { AREA_COR, CONTRATOS, MODALIDADES, PERIODOS, TEXTO } from "@/lib/textos";
 import Copiar from "./Copiar";
@@ -32,11 +32,12 @@ const IconeX = () => (
 
 function Card({ v, agora }: { v: Vaga; agora: Date }) {
   const sal = salario(v);
+  const selo = seloData(v, agora);
   return (
     <article className="card">
       <div className="linha-topo">
         <span className="area"><span className="bolinha" style={{ background: AREA_COR[v.area] ?? "#ADB5BD" }} />{v.area}</span>
-        {ehNova(v.first_seen_at, agora) && <span className="selo-nova">Nova</span>}
+        <span className={selo.nova ? "selo-nova" : "selo-data"}>{selo.texto}</span>
       </div>
       <div>
         <h2>{v.title}</h2>
@@ -47,7 +48,7 @@ function Card({ v, agora }: { v: Vaga; agora: Date }) {
       {sal && <div className="salario"><IconeSalario />{sal}</div>}
       {v.snippet && <p className="trecho">{v.snippet}</p>}
       <div className="rodape">
-        <span className="quando">{data(v, agora)} · {fontes(v.sources)}</span>
+        <span className="quando">{fontes(v.sources)}</span>
         <div className="botoes">
           <Copiar texto={textoParaCopiar(v)} />
           {/* CQ-SP05-08 */}

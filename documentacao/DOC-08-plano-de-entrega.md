@@ -84,7 +84,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 | CQ-SP02-01 a 07 | 2 e 4 | unitário sobre exemplo gravado |
 | CQ-SP03-01 a 09 | 2 | unitário com as tabelas; CQ-SP03-01 em integração |
 | CQ-SP04-01 a 07 | 2 | unitário e integração |
-| CQ-SP05-01 a 14 | 3 | integração do Next.js; aceite humano para o card |
+| CQ-SP05-01 a 15 | 3 | integração do Next.js; aceite humano para o card |
 
 ## 6. Riscos de sequenciamento
 

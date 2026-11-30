@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.2 (aprovada)
+Versão: 1.3 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -78,14 +78,14 @@ Mostra todo campo que a vaga tiver; campo ausente não aparece.
 
 | Linha | Conteúdo | Exemplo |
 |---|---|---|
-| 1 | `title`, e o selo «nova» se `first_seen_at` está nas últimas 24 horas | Assistente Administrativo · nova |
+| 1 | `title`; ao lado, o selo de data: «Nova · postada hoje» ou «Nova · há 1 dia» (amarelo) quando `published_at` tem até 48 horas e a precisão não é `primeira_vez_vista`; senão «Postada há N dias» (cinza), com o verbo da precisão (DOC-03 §3.2) | Assistente Administrativo · Nova · postada hoje |
 | 2 | `company` | Empresa Exemplo |
 | 3 | `city`/`state` · `region`, ou `location_text`; remota: «Remoto» e a cidade, se houver | Duque de Caxias/RJ · (região) |
 | 4 | `work_mode` · `contract` · `seniority` | Presencial · CLT · Júnior |
 | 5 | salário: «R$ 2.500 a R$ 3.000 por mês», «Até R$ 2.000 por mês», «A partir de R$ 1.800 por mês», «R$ 25 por hora», com o período de DOC-03 §3.6; ou `salary_text` | R$ 2.500 a R$ 3.000 por mês |
 | 6 | `snippet` | Atendimento a clientes, organização de documentos... |
 | 7 | `area` | Administrativo |
-| 8 | data pela precisão (DOC-03 §3.2) · fontes pelo nome de exibição (§7) | postada há 2 dias · Gupy, Adzuna |
+| 8 | fontes pelo nome de exibição (§7); a data foi para o selo da linha 1 | Gupy, Adzuna |
 | 9 | botão Ver vaga | Ver vaga |
 
 - **CQ-SP05-08** Ver vaga DEVE abrir `url` em nova aba com `rel="noopener noreferrer"`.
@@ -95,6 +95,7 @@ Mostra todo campo que a vaga tiver; campo ausente não aparece.
 
 Ao lado de Ver vaga, o botão **Copiar** põe na área de transferência o texto da vaga, para a usuária colar na IA que escreve a divulgação. O texto, uma linha por campo que a vaga tiver, na ordem: título; empresa; local; modalidade, contrato e senioridade; salário; trecho; `Link: ` e a `url`. Depois de copiar, o botão diz «Copiado» por 2 segundos.
 
+- **CQ-SP05-15** «Nova» DEVE valer só para vaga publicada há no máximo 48 horas (`published_at`), e não para a vista pela primeira vez há pouco (Renan, 30/11: «uma vaga nova é uma vaga que foi publicada dentro de 48h no máximo»).
 - **CQ-SP05-14** O texto copiado DEVE seguir a ordem acima e NÃO DEVE ter linha vazia por campo ausente.
 
 ### 5.2 Visual aprovado (30/11/2026)
@@ -150,4 +151,4 @@ EA-04, EA-16 (DOC-09).
 
 ## 9. Índice das cláusulas
 
-CQ-SP05-01 a CQ-SP05-14.
+CQ-SP05-01 a CQ-SP05-15.
