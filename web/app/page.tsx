@@ -1,7 +1,7 @@
 // Lista de vagas (SP-05 §4, §5 e o visual aprovado em §5.2).
 import { buscarVagas } from "@/lib/dados";
 import { lerFiltros, OPCOES, POR_PAGINA, urlDe, type Filtros, type Params } from "@/lib/filtros";
-import { etiquetas, fontes, local, salario, seloData, textoParaCopiar, type Vaga } from "@/lib/formato";
+import { etiquetas, fontes, local, salario, seloData, textoParaCopiar, ultimaBusca, type Vaga } from "@/lib/formato";
 import { exigirAcesso } from "@/lib/sessao";
 import { AREA_COR, CONTRATOS, MODALIDADES, PERIODOS, TEXTO } from "@/lib/textos";
 import Copiar from "./Copiar";
@@ -87,7 +87,7 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
   const sessao = await exigirAcesso();
   const f = lerFiltros(await searchParams);
   const agora = new Date();
-  const { vagas, total, porArea, bancoVazio } = await buscarVagas(f, agora);
+  const { vagas, total, porArea, bancoVazio, ultimaBusca: ultima } = await buscarVagas(f, agora);
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const lista = ativos(f);
 
@@ -98,7 +98,7 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
         <div className="cabeca">
           <div>
             <h1>{total.toLocaleString("pt-BR")} {total === 1 ? "vaga" : "vagas"} para você</h1>
-            <p>Das mais recentes para as mais antigas</p>
+            <p>Das mais recentes para as mais antigas · {ultimaBusca(ultima, agora)}</p>
           </div>
           <nav className="periodo" aria-label="Período">
             {OPCOES.periodos.map((p) => (

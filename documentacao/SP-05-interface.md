@@ -1,10 +1,10 @@
 # SP-05 - Interface do site
 Projeto: buscador-vagas
-Versão: 1.6 (aprovada)
+Versão: 1.7 (aprovada)
 Data: 2026-11-28
 Papel: o que cada tela tem e diz, sem regra de negócio na tela.
 Consumidores: quem constrói `web/`; o Renan, que confere a tela contra esta lista.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária). v1.5 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29); o link mágico sai. v1.6 (2026-11-30, Renan): cor principal laranja (#C2410C) no lugar do violeta.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `Remoto` sai do filtro de região (a região filtra só as não remotas); trecho no card; parâmetros da URL; precedência das cores; o que a saúde lê. v0.3 (2026-11-28, Renan): bloco Classificação e faixa de classificação parada (CQ-SP05-13); tamanho do banco pela função `db_size_bytes()`; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na onda 3): a saúde lê a classificação pela função `saude_classificacao()` (DOC-05 §2.3). v1.2 (2026-11-30, Renan): §5.1 botão Copiar (AD-27, CQ-SP05-14) e §5.2 visual aprovado. v1.3 (2026-11-30, Renan): «Nova» pela data de publicação, até 48 horas, e os dias de postada em destaque no card (CQ-SP05-15). v1.4 (2026-11-30): o link do e-mail passa a trazer a sessão (fluxo implícito) e funciona em qualquer aparelho, porque falhava em outro aparelho ou navegador (relato da usuária). v1.5 (2026-11-30, Renan): §3: login com e-mail e senha (AD-29); o link mágico sai. v1.6 (2026-11-30, Renan): cor principal laranja (#C2410C) no lugar do violeta. v1.7 (2026-11-30, Renan): a lista diz quando foi a última busca (§4.1.1, CQ-SP05-16).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-01 §6; DOC-03; DOC-04 (AD-10, AD-11, AD-14, AD-15); revisão técnica 2, item 7 e decisões do Renan de 28/11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -60,6 +60,12 @@ Ficam na URL; seleção múltipla repete o parâmetro (`?regiao=Capital&regiao=B
 | região Baixada Fluminense | presenciais, híbridas e não informadas da Baixada, e todas as remotas |
 | região Baixada Fluminense, modalidade Presencial | só presenciais da Baixada |
 | modalidade Remoto | só remotas, de qualquer região |
+
+### 4.1.1 Última busca
+
+Abaixo do total de vagas, a lista diz quando terminou a última busca: «Última busca: hoje às 06:31», «Última busca: ontem às 06:28» ou «Última busca: 28/11 às 06:30» (hora de Brasília), pelo maior `finished_at` de `collector_runs` com status `ok`. Sem nenhuma: «Ainda não houve busca».
+
+- **CQ-SP05-16** A lista DEVE mostrar a hora da última busca concluída, na hora de Brasília (Renan, 30/11: «gostaria que aparecesse na tela a informação dizendo quando a última busca foi feita»).
 
 ### 4.2 Ordem e paginação
 
@@ -152,4 +158,4 @@ EA-04, EA-16 (DOC-09).
 
 ## 9. Índice das cláusulas
 
-CQ-SP05-01 a CQ-SP05-15.
+CQ-SP05-01 a CQ-SP05-16.

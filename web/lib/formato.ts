@@ -115,6 +115,18 @@ export function etiquetas(v: Pick<Vaga, "work_mode" | "contract" | "seniority">)
   return linhaTipo(v).split(" · ");
 }
 
+/** SP-05 §4.1.1: «Última busca: hoje às 06:31», «ontem às …» ou «28/11 às …», na hora de Brasília. */
+export function ultimaBusca(iso: string | null, agora: Date): string {
+  if (!iso) return "Ainda não houve busca";
+  const fuso = { timeZone: "America/Sao_Paulo" } as const;
+  const dia = (d: Date) => d.toLocaleDateString("pt-BR", fuso);
+  const quando = new Date(iso);
+  const hora = quando.toLocaleTimeString("pt-BR", { ...fuso, hour: "2-digit", minute: "2-digit" });
+  const ontem = new Date(agora.getTime() - 24 * 3600 * 1000);
+  const rotulo = dia(quando) === dia(agora) ? "hoje" : dia(quando) === dia(ontem) ? "ontem" : dia(quando).slice(0, 5);
+  return `Última busca: ${rotulo} às ${hora}`;
+}
+
 export function fontes(sources: string[]): string {
   return sources.map((s) => FONTES[s] ?? s).join(", ");
 }

@@ -21,7 +21,7 @@ function aplicar(q: any, f: Filtros, agora: Date, semArea = false): any {
   return r;
 }
 
-export type Lista = { vagas: Vaga[]; total: number; porArea: Record<string, number>; bancoVazio: boolean };
+export type Lista = { vagas: Vaga[]; total: number; porArea: Record<string, number>; bancoVazio: boolean; ultimaBusca: string | null };
 
 export async function buscarVagas(f: Filtros, agora: Date): Promise<Lista> {
   const sb = clienteAdmin();
@@ -36,13 +36,17 @@ export async function buscarVagas(f: Filtros, agora: Date): Promise<Lista> {
     aplicar(sb.from("jobs").select("id", { count: "exact", head: true }), f, agora, true).eq("area", a),
   );
   const tudo = sb.from("jobs").select("id", { count: "exact", head: true });
-  const [res, todas, ...porArea] = await Promise.all([pagina, tudo, ...contagens]);
+  // CQ-SP05-16: a última busca concluída
+  const ultima = sb.from("collector_runs").select("finished_at").eq("status", "ok").not("finished_at", "is", null)
+    .order("finished_at", { ascending: false }).limit(1);
+  const [res, todas, ult, ...porArea] = await Promise.all([pagina, tudo, ultima, ...contagens]);
   if (res.error) throw new Error(`jobs: ${res.error.message}`);
   return {
     vagas: (res.data ?? []) as unknown as Vaga[],
     total: res.count ?? 0,
     porArea: Object.fromEntries(AREAS.map((a, i) => [a, porArea[i].count ?? 0])),
     bancoVazio: (todas.count ?? 0) === 0,
+    ultimaBusca: (ult.data?.[0]?.finished_at as string | undefined) ?? null,
   };
 }
 

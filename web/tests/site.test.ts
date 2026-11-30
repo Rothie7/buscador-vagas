@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ehMantenedor, lerLista, temAcesso } from "../lib/acesso";
 import { filtroRegiao, inicioDoPeriodo, lerFiltros, urlDe } from "../lib/filtros";
-import { data, ehNova, linhaTipo, local, salario, seloData, textoParaCopiar } from "../lib/formato";
+import { data, ehNova, linhaTipo, local, salario, seloData, textoParaCopiar, ultimaBusca } from "../lib/formato";
 import { classificacaoParada, corDaFonte, semRodada36h, type Passagem } from "../lib/saude";
 
 const AGORA = new Date("2026-11-30T12:00:00Z");
@@ -182,5 +182,15 @@ describe("§5.1 botão Copiar (CQ-SP05-14)", () => {
     const t = textoParaCopiar({ ...vaga, company: null, snippet: null, salary_min: null, salary_max: null, salary_period: null });
     expect(t.split("\n")).toHaveLength(4);
     expect(t).not.toMatch(/\n\n/);
+  });
+});
+describe("§4.1.1 última busca (CQ-SP05-16)", () => {
+  const agora = new Date("2026-11-30T15:00:00Z");            // 12:00 em Brasília
+  it("hoje, ontem ou a data, na hora de Brasília", () => {
+    expect(ultimaBusca("2026-11-30T09:31:00Z", agora)).toBe("Última busca: hoje às 06:31");
+    expect(ultimaBusca("2026-11-29T09:28:00Z", agora)).toBe("Última busca: ontem às 06:28");
+    expect(ultimaBusca("2026-11-28T09:30:00Z", agora)).toBe("Última busca: 28/11 às 06:30");
+    expect(ultimaBusca("2026-11-30T02:15:00Z", agora)).toBe("Última busca: ontem às 23:15");   // 02:15 UTC ainda é ontem em Brasília
+    expect(ultimaBusca(null, agora)).toBe("Ainda não houve busca");
   });
 });
