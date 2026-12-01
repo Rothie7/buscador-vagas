@@ -1,10 +1,10 @@
 # SP-03 - Normalização
 Projeto: buscador-vagas
-Versão: 1.3 (aprovada)
+Versão: 1.4 (aprovada)
 Data: 2026-11-28
 Papel: especificar como cada vaga bruta vira uma vaga normalizada ou um descarte, só com regras.
 Consumidores: quem codifica `collector/normalize/`; quem escreve os testes; SP-04, que recebe o resultado.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4. v1.2 (2026-11-29): descarte `banco_de_talentos` em §5 (EF-11). v1.3 (2026-12-01, Renan): R3 passo 4 só para fonte com filtro conferido; LinkedIn fora (AD-31).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4. v1.2 (2026-11-29): descarte `banco_de_talentos` em §5 (EF-11). v1.3 (2026-12-01, Renan): R3 passo 4 só para fonte com filtro conferido; LinkedIn fora (AD-31). v1.4 (2026-12-01, Renan): R3: «modalidade remota» no texto conta como remoto, para a descrição completa das páginas (AD-32).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização); DOC-03; DOC-04 (AD-01, AD-15, AD-17); revisão técnica 2, itens 1, 5 e 9.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -102,7 +102,7 @@ Exemplos com o dicionário de teste de `collector/tests/dados/` (CQ-SP03-09):
 | Valor | No título (sobre `norm`) | No texto (sobre `norm`) |
 |---|---|---|
 | `hibrido` | `\bhibrid[oa]\b`, `\bsemi ?presencial\b` | as mesmas |
-| `remoto` | `\bremot[oa]\b`, `\bhome ?office\b`, `\bteletrabalho\b` | só `\b(trabalho\|vaga\|modelo\|regime) remot[oa]\b`, `\b100 remot[oa]\b`, `\bhome ?office\b`, `\bteletrabalho\b` |
+| `remoto` | `\bremot[oa]\b`, `\bhome ?office\b`, `\bteletrabalho\b` | só `\b(trabalho\|vaga\|modelo\|regime\|modalidade) remot[oa]\b`, `\b100 remot[oa]\b`, `\bhome ?office\b`, `\bteletrabalho\b` |
 | `presencial` | `\bpresencial\b` | a mesma |
 
 **Desempate num mesmo texto:** `hibrido` casou, vence `hibrido`; casaram `remoto` e `presencial`, vence `nao_informada`. **Reserva:** `nao_informada`.
@@ -117,6 +117,7 @@ Exemplos com o dicionário de teste de `collector/tests/dados/` (CQ-SP03-09):
 | Analista de Conteúdo | Produção de textos para blog | `remoto_br`, fonte com filtro | `remoto` (passo 4) |
 | Analista de Conteúdo | Produção de textos para blog | `remoto_br`, fonte sem filtro | `nao_informada` |
 | Designer | Modelo híbrido no Centro | `remoto_br`, fonte com filtro | `hibrido` (passo 3 decide antes) |
+| Analista de Suporte | Modalidade: Remoto. Horário comercial | `rj` | `remoto` (passo 3; «modalidade remota», AD-32) |
 
 ### R4. Contrato [EM ABERTO: EA-06]
 

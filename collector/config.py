@@ -20,6 +20,7 @@ class SourceConfig:
     max_pages: int = 5
     stop_on_known: bool = True
     scopes: tuple[str, ...] = SCOPES
+    detail_max: int = 0             # SP-02 §4.2: páginas de vaga abertas por rodada (AD-32)
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,7 @@ def _source(name: str, raw: dict) -> SourceConfig:
         max_pages=pages,
         stop_on_known=bool(raw["parar_por_conhecidas"]),
         scopes=scopes,
+        detail_max=int(raw.get("detalhes_max", 0)),
     )
 
 

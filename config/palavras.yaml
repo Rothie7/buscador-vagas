@@ -3,7 +3,7 @@
 modalidade:
   gupy: {on-site: presencial, hybrid: hibrido, remote: remoto}
   solides: {presencial: presencial, hibrido: hibrido, remoto: remoto}
-  infojobs: {Presencial: presencial}
+  infojobs: {Presencial: presencial, Híbrido: hibrido}   # Híbrido: cabeçalho da página da vaga (AD-32)
 contrato:
   gupy: {vacancy_type_effective: clt, vacancy_legal_entity: pj, vacancy_type_autonomous: autonomo}
   solides: {CLT: clt, Jovem Aprendiz: aprendiz, Temporário: temporario}

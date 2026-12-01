@@ -1,10 +1,10 @@
 # SP-02 - Fontes
 Projeto: buscador-vagas
-Versão: 1.4 (aprovada)
+Versão: 1.5 (aprovada)
 Data: 2026-11-28
 Papel: especificar, por fonte, como buscar, como ler cada campo e o que se sabe e não se sabe dela.
 Consumidores: quem codifica `collector/sources/*.py` e o `extract` que alimenta SP-03.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26). v1.3 (2026-11-29): InfoJobs, Sólides e LinkedIn adiantados para a onda 3 a pedido do Renan, com endereço, escopos, ordem e campos (§3, §4.1). v1.4 (2026-12-01, Renan): LinkedIn só com escopo `rj` e `REMOTO_POR_FILTRO = False`: o endpoint de convidado ignora o `f_WT=2` e devolveu vagas presenciais do Brasil inteiro (AD-31).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26). v1.3 (2026-11-29): InfoJobs, Sólides e LinkedIn adiantados para a onda 3 a pedido do Renan, com endereço, escopos, ordem e campos (§3, §4.1). v1.4 (2026-12-01, Renan): LinkedIn só com escopo `rj` e `REMOTO_POR_FILTRO = False`: o endpoint de convidado ignora o `f_WT=2` e devolveu vagas presenciais do Brasil inteiro (AD-31). v1.5 (2026-12-01, Renan): §4.2, a descrição pela página da vaga no LinkedIn e no InfoJobs (CQ-SP02-08, AD-32).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Fontes do MVP); planilha das 18 fontes; testes de 27/11; revisão técnica 2, itens 6 e 9.
 Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -73,6 +73,7 @@ A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)
 | `date_precision` | enum | R8 | `exata` | `exata` |
 
 - **CQ-SP02-06** O `snippet` DEVE vir só do que a fonte já entrega na listagem; NÃO DEVE haver pedido a mais por vaga para obtê-lo (AD-10). Antes de medir, o texto é limpo, nesta ordem: tags HTML removidas (cada tag vira espaço), entidades decodificadas (`html.unescape`), espaços colapsados e pontas aparadas. Texto limpo com mais de 300 caracteres é cortado no último espaço até o caractere 297 e recebe «...», e assim fica com no máximo 300 (o limite do banco, DOC-05 CQ-05-06). Sem espaço até o 297, corta no 297. Texto limpo vazio vira `None`.
+- **CQ-SP02-08** O passo `descricoes` DEVE abrir cada vaga bruta ligada do LinkedIn e do InfoJobs no máximo uma vez (com sucesso ou com erro gravado), parar a fonte no bloqueio e nunca impedir o `normalizar` (§4.2, AD-32).
 - **CQ-SP02-07** Todo módulo de fonte DEVE declarar `REMOTO_POR_FILTRO`: `True` quando a busca de escopo `remoto_br` usa o filtro de remoto da própria fonte (a Gupy com `workplaceType=remote`) e o filtro foi conferido contra as vagas que ele devolve, `False` quando a fonte não respeita o filtro (o LinkedIn, AD-31), quando usa termo de busca ou a fonte não tem esse escopo. SP-03 R3 usa essa declaração (AD-25).
 
 | `snippet` da fonte | `snippet` gravado |
@@ -81,10 +82,20 @@ A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)
 | 350 caracteres de texto com espaços | até 300 caracteres, terminando em «...» |
 | `<br/>` | `None` |
 
+### 4.2 Descrição pela página da vaga (AD-32)
+
+A listagem do LinkedIn não traz descrição, e a do InfoJobs traz só um trecho de uns 200 caracteres e não traz a modalidade quando ela não é presencial. Por isso 526 das 541 vagas do LinkedIn e 173 do InfoJobs ficavam com modalidade `nao_informada`. O passo `descricoes` da rodada (DOC-07 §2), entre `fontes` e `normalizar`, abre a página de cada vaga dessas duas fontes uma vez:
+
+- **Quais vagas:** as brutas ligadas a uma vaga (`job_id` preenchido) e sem a chave `detalhe` no `payload`, das mais novas para as mais velhas, até `detalhes_max` por rodada (`buscas.yaml`). As descartadas não são abertas. O acervo antigo entra aos poucos, nas rodadas seguintes.
+- **Endereço:** LinkedIn `linkedin.com/jobs-guest/jobs/api/jobPosting/{id}`; InfoJobs, o `data-href` do card.
+- **O que guarda:** `payload.detalhe` = `{"texto": ..., "modalidade": ...}` (LinkedIn só `texto`, o bloco `show-more-less-html__markup`; InfoJobs o texto do painel da vaga e a linha da modalidade do cabeçalho), texto limpo de HTML e cortado em 8.000 caracteres. Ao gravar, `normalized_at` volta a nulo e a vaga é reclassificada no passo `normalizar`.
+- **Falha:** 404 ou outra recusa da página grava `{"erro": ...}` e a vaga não é aberta de novo; 429 ou 403 depois das tentativas (H5) para a fonte nesta rodada, e o resto fica para a próxima. Nenhuma falha deste passo impede o `normalizar`.
+- **Uso no `extract`:** o texto entra em `text_for_rules` e, no LinkedIn, vira o trecho (`make_snippet`); no InfoJobs a modalidade do cabeçalho entra como `work_mode_hint` quando o card não tem.
+
 ## 5. Pendências
 
 EA-02, EA-13, EA-14 (DOC-09).
 
 ## 6. Índice das cláusulas
 
-CQ-SP02-01 a CQ-SP02-07.
+CQ-SP02-01 a CQ-SP02-08.

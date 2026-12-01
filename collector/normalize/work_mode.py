@@ -14,7 +14,7 @@ TITLE = {
 TEXT = {
     "hibrido": TITLE["hibrido"],
     # no texto, «remoto» solto não basta (o «acesso remoto» do suporte)
-    "remoto": (r"\b(trabalho|vaga|modelo|regime) remot[oa]\b", r"\b100 remot[oa]\b",
+    "remoto": (r"\b(trabalho|vaga|modelo|regime|modalidade) remot[oa]\b", r"\b100 remot[oa]\b",
                r"\bhome ?office\b", r"\bteletrabalho\b"),
     "presencial": TITLE["presencial"],
 }

@@ -1,10 +1,10 @@
 # DOC-07 - Infraestrutura, configuração e operação
 Projeto: buscador-vagas
-Versão: 1.3 (aprovada)
+Versão: 1.4 (aprovada)
 Data: 2026-11-28
 Papel: ambientes, agendamento, chaves de configuração e o que fazer quando algo falha.
 Consumidores: o Renan, que opera; quem escreve os workflows.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `coletar` com um job por fonte e o job `normalizar` depois (AD-21, proposta); chaves `parar_por_conhecidas` e `escopos`; mudança de dicionário vale para todas as vagas só com o reprocessamento. v0.3 (2026-11-28, Renan): AD-21 recusada; `coletar` com um job e dois passos, `fontes` e `normalizar`; falha da classificação na tabela de operação; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): chaves sem a Adzuna; Jooble com 1 página e só `rj` (AD-26). v1.2 (2026-11-30, Renan): horários de reserva 07:17 e 10:17, que só coletam se não houve busca em 20 horas (CQ-07-03); o agendamento das 06:17 não disparou em 30/11. v1.3 (2026-12-01, Renan): disparo principal pelo `pg_cron` do Supabase às 06:17 (CQ-07-04, AD-30); o GitHub fica de reserva.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): `coletar` com um job por fonte e o job `normalizar` depois (AD-21, proposta); chaves `parar_por_conhecidas` e `escopos`; mudança de dicionário vale para todas as vagas só com o reprocessamento. v0.3 (2026-11-28, Renan): AD-21 recusada; `coletar` com um job e dois passos, `fontes` e `normalizar`; falha da classificação na tabela de operação; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): chaves sem a Adzuna; Jooble com 1 página e só `rj` (AD-26). v1.2 (2026-11-30, Renan): horários de reserva 07:17 e 10:17, que só coletam se não houve busca em 20 horas (CQ-07-03); o agendamento das 06:17 não disparou em 30/11. v1.3 (2026-12-01, Renan): disparo principal pelo `pg_cron` do Supabase às 06:17 (CQ-07-04, AD-30); o GitHub fica de reserva. v1.4 (2026-12-01, Renan): passo `descricoes` entre `fontes` e `normalizar` (CQ-07-05, AD-32).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-04; SP-01; SP-03 §2; documentação do GitHub Actions e do Supabase.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -27,6 +27,7 @@ Um banco só; não há homologação (projeto pessoal, sem dado de terceiro alé
 | `coletar.yml` | `cron` às 06:17, 07:17 e 10:17 de Brasília (`17 9`, `17 10`, `17 13` UTC) [EM ABERTO: EA-08], e à mão (`workflow_dispatch`) | um job, `coletar`, com dois passos: 1) `fontes`: `python -m collector.run --batch $GITHUB_RUN_ID`, todas as fontes em sequência (SP-01 §4), `timeout-minutes: 240`; no agendamento, com `--pular-se-buscou-em 20` (CQ-07-03); 2) `normalizar`: `python -m collector.normalize`, com `if: always()` | 300 no job |
 
 - **CQ-07-01** `coletar.yml` DEVE ter `concurrency` com `cancel-in-progress: false`, para duas rodadas nunca rodarem juntas.
+- **CQ-07-05** Entre `fontes` e `normalizar` a rodada DEVE ter o passo `descricoes` (`python -m collector.descricoes`, SP-02 §4.2), com `if: always()` e limite de tempo próprio, para que nem ele nem uma falha das fontes impeçam o `normalizar`.
 - **CQ-07-04** O disparo principal da rodada DEVE vir do `pg_cron` do Supabase às 06:17 de Brasília (`buscador-coleta-diaria`, DOC-05 §2.4); os três horários do `schedule` do GitHub ficam como reserva, com a regra de CQ-07-03. Se o token do GitHub vencer, o disparo principal para e a faixa de 36 horas da saúde avisa (CQ-SP05-11); o token novo vai para o Vault (`vault.update_secret`).
 - **CQ-07-03** Disparo por agendamento DEVE parar no começo, sem coletar, se houve passagem `ok` (de fonte que não a de teste) nas últimas 20 horas; disparo manual roda sempre. Os horários de 07:17 e 10:17 são reserva: o `schedule` do GitHub não tem garantia e, em 30/11, não disparou às 06:17.
 - **CQ-07-02** O passo `normalizar` DEVE rodar mesmo quando o passo `fontes` falhou ou estourou o tempo (`if: always()`). O teto do passo `fontes` (240) fica abaixo do teto do job (300) para sobrar tempo à normalização; se mesmo assim ela não rodar, as vagas brutas pendentes entram na rodada seguinte (SP-03 §2).
@@ -70,4 +71,4 @@ EA-05, EA-08, EA-11 (DOC-09).
 
 ## 6. Índice das cláusulas
 
-CQ-07-01 a CQ-07-04.
+CQ-07-01 a CQ-07-05.

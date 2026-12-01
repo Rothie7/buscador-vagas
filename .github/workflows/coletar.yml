@@ -43,6 +43,13 @@ jobs:
             python -m collector.run --batch "$GITHUB_RUN_ID"
           fi
 
+      - name: descricoes
+        # CQ-07-05 (AD-32): abre a página das vagas novas do LinkedIn e do InfoJobs; roda mesmo se fontes falhou
+        if: always() && env.FONTE_DE_TESTE != 'true'
+        timeout-minutes: 50
+        continue-on-error: true
+        run: python -m collector.descricoes
+
       - name: normalizar
         # CQ-07-02: roda mesmo se o passo fontes falhou ou estourou o tempo.
         # Até a normalização existir (onda 2, T2.4), o passo é pulado.
