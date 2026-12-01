@@ -189,7 +189,7 @@ html { scroll-behavior: smooth; }
     <ul class="lista">
       <li>O agendamento do GitHub atrasou horas e pulou horários. Agora o Supabase chama o GitHub às 06:17 em ponto (pg_cron, AD-30); os horários do GitHub ficam de reserva.</li>
       <li>603 das 934 vagas «remotas» eram presenciais de fora do RJ: o LinkedIn ignora o filtro de remoto na consulta pública. O LinkedIn agora só marca remota pelo título ou pelo texto, e busca só no RJ (AD-31).</li>
-      <li>Com isso, 97% das vagas do LinkedIn ficaram «modalidade não informada», porque a listagem não traz descrição. O passo novo <code>descricoes</code> abre a página de cada vaga nova do LinkedIn e do InfoJobs uma vez e guarda a descrição; a modalidade, o contrato e o trecho do card saem dela (AD-32).</li>
+      <li>Com isso, 97% das vagas do LinkedIn ficaram «modalidade não informada», porque a listagem não traz descrição. O passo novo <code>descricoes</code> abre a página de cada vaga nova do LinkedIn e do InfoJobs uma vez e guarda a descrição; a modalidade, o contrato e o trecho do card saem dela (AD-32). Medido no acervo em 01/12: LinkedIn 541 páginas em 1 h 14 min 56 s (8,3 s cada), InfoJobs 1.671 em 55 min 40 s (2,0 s cada), reclassificação de 2.212 em menos de 1 min; «não informada» caiu de 526 para 353 no LinkedIn e de 173 para 47 no InfoJobs.</li>
       <li>Login por e-mail e senha no lugar do link mágico (AD-29), selo «Nova» só para publicada em até 48 h, linha da última busca no topo e cor laranja.</li>
     </ul>
   </div>
@@ -466,9 +466,12 @@ sequenceDiagram
     end
     P->>DB: fecha a linha: ok, erro ou bloqueado
   end
-  GA->>P: passo descricoes: abre a página das vagas novas do LinkedIn e do InfoJobs
   GA->>N: depois de todas as fontes, mesmo se alguma falhou
-  N->>DB: normaliza toda bruta pendente, grava vagas
+  N->>DB: normaliza toda bruta pendente, grava vagas (já aparecem no site)
+  GA->>P: passo descricoes: abre a página das vagas novas do LinkedIn e do InfoJobs
+  P->>DB: guarda a descrição, a vaga volta a pendente
+  GA->>N: normaliza de novo
+  N->>DB: reclassifica só as vagas que ganharam descrição
 </pre>
     </div>
     <figcaption><b>Uma fonte que falha não derruba as outras.</b> As fontes rodam uma depois da outra no mesmo job, cada passagem isolada; o passo de coleta tem 4 horas, e o GitHub corta o job em 6 (AD-21 recusada). A normalização pega toda vaga bruta ainda não normalizada, inclusive a de uma passagem que caiu no meio. No LinkedIn e no InfoJobs, o passo <code>descricoes</code> abre a página de cada vaga uma vez, até um limite por rodada, e a vaga é reclassificada com a descrição (AD-32).</figcaption>
@@ -728,7 +731,7 @@ sequenceDiagram
       <thead><tr><th>Workflow</th><th>Quando</th><th>O que faz</th><th>Situação</th></tr></thead>
       <tbody>
         <tr><td><code>testes</code></td><td>A cada push</td><td>pytest e busca de segredos no repositório público</td><td><span class="pill ok">pronto</span></td></tr>
-        <tr><td><code>coletar</code></td><td>06:17, disparado pelo Supabase (AD-30); reservas do GitHub às 06:17, 07:17 e 10:17; e à mão</td><td>Um job: as fontes em sequência, as descrições, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
+        <tr><td><code>coletar</code></td><td>06:17, disparado pelo Supabase (AD-30); reservas do GitHub às 06:17, 07:17 e 10:17; e à mão</td><td>Um job: as fontes em sequência, a classificação, as descrições e a classificação de novo, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
       </tbody>
     </table>
   </div>
