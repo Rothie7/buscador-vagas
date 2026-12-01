@@ -14,7 +14,7 @@ from collector.texto import clean_html
 SOURCE = "linkedin"
 URL = "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search"
 PAGE_SIZE = 10
-REMOTO_POR_FILTRO = True           # remoto_br usa f_WT=2 (SP-02 CQ-SP02-07)
+REMOTO_POR_FILTRO = False          # o f_WT=2 não é respeitado pelo endpoint de convidado (AD-31)
 LAST_WEEK = "r604800"
 BRT = timezone(timedelta(hours=-3))
 SCOPE_PARAMS = {

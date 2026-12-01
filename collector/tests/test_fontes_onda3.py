@@ -119,7 +119,16 @@ def test_linkedin_escopos_e_ultima_semana():
     rj, rem = pedidos[0][1], pedidos[1][1]
     assert (rj["location"], rj["f_TPR"], rj["start"]) == ("Rio de Janeiro, Brazil", "r604800", "0")
     assert (rem["location"], rem["f_WT"]) == ("Brazil", "2")
-    assert linkedin.REMOTO_POR_FILTRO is True
+    assert linkedin.REMOTO_POR_FILTRO is False
+
+
+def test_linkedin_busca_remota_sem_remoto_no_texto_nao_vira_remota():
+    # AD-31: o endpoint de convidado ignora o f_WT=2; porteiro em São Luís voltava como remoto
+    from collector.normalize.dicts import load_dicts
+    from collector.normalize.work_mode import work_mode
+    d = load_dicts()
+    assert work_mode(None, "Porteiro", None, "linkedin", "remoto_br", linkedin.REMOTO_POR_FILTRO, d) == "nao_informada"
+    assert work_mode(None, "Analista - Trabalho Remoto", None, "linkedin", "remoto_br", linkedin.REMOTO_POR_FILTRO, d) == "remoto"
 
 
 def test_linkedin_extract_do_exemplo():

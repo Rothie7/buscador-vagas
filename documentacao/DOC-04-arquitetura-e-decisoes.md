@@ -1,10 +1,10 @@
 # DOC-04 - Arquitetura e decisões
 Projeto: buscador-vagas
-Versão: 1.5 (aprovada)
+Versão: 1.6 (aprovada)
 Data: 2026-11-28
 Papel: o esqueleto do sistema e o registro das decisões que o código não pode reabrir.
 Consumidores: quem monta a estrutura do repositório; quem codifica qualquer módulo; o Renan, que decide.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): AD-26 (a Adzuna sai, a Jooble entra na onda 2); AD-07 e AD-24 anotadas. v1.2 (2026-11-30, Renan): AD-27 (botão Copiar e visual aprovado). v1.3 (2026-11-30, Renan): AD-28 (a usuária na equipe do Supabase, no lugar do SMTP próprio). v1.4 (2026-11-30, Renan): AD-29 (login com e-mail e senha). v1.5 (2026-12-01, Renan): AD-30 (o Supabase dispara a coleta).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; AD-01 a AD-15 do Renan, AD-16 a AD-19 propostas. v0.2 (2026-11-28, Renan): AD-16 a AD-19 decididas; AD-10 com trecho no card; AD-20 (nunca estimar); AD-21 proposta (uma passagem por fonte em job próprio); AD-22 a AD-24 com as decisões de 28/11. v0.3 (2026-11-28, Renan): AD-21 recusada (um job só, fontes em sequência); AD-25 (remota pelo filtro da fonte); duração da rodada pelo teto real do GitHub; revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): AD-26 (a Adzuna sai, a Jooble entra na onda 2); AD-07 e AD-24 anotadas. v1.2 (2026-11-30, Renan): AD-27 (botão Copiar e visual aprovado). v1.3 (2026-11-30, Renan): AD-28 (a usuária na equipe do Supabase, no lugar do SMTP próprio). v1.4 (2026-11-30, Renan): AD-29 (login com e-mail e senha). v1.5 (2026-12-01, Renan): AD-30 (o Supabase dispara a coleta). v1.6 (2026-12-01, Renan): AD-31 (o filtro de remoto do LinkedIn não vale).
 Aprovação: documento aprovado pelo Renan em 2026-11-29 («documentação aprovada»); AD `decidida` vale; AD `proposta` NÃO autoriza implementação até o Renan aprovar.
 Deriva de: DOC-01; desenho inicial (`historico/desenho-inicial-2026-11-27.md`); nota `CEREBRO\memoria\projetos\project-buscador-vagas.md`; `historico/revisao-tecnica-1-codigo-2026-11-27.md`; `historico/revisao-tecnica-2-documentacao-2026-11-28.md`.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -103,6 +103,7 @@ buscador-vagas/
 | AD-28 | decidida | 30/11, Renan | A usuária entra na equipe do projeto no Supabase, e o link mágico dela sai pelo e-mail padrão, sem SMTP próprio | «vamos colocá-la como membro da equipe»; a equipe técnica recomendou o Gmail porque ela passa a ver o painel; limite de 2 e-mails por hora para o projeto |
 | AD-29 | decidida | 30/11, Renan | Login com e-mail e senha no lugar do link mágico (a parte do login da AD-14 cai); as senhas são definidas pelo Renan, os dois usuários seguem criados à mão e o cadastro aberto segue desligado | o link mágico falhou para a usuária mesmo depois dos consertos: «não funcionou, melhor um login comum com usuário e senha simples» |
 | AD-30 | decidida | 01/12, Renan | O Supabase (`pg_cron` mais `pg_net`) dispara a coleta às 06:17 pela API do GitHub; o `schedule` do GitHub fica de reserva | o `schedule` do GitHub atrasou horas e pulou horários em 30/11 e 01/12; o Renan perguntou «como ajustar?» e aprovou o disparo pelo banco, mandando o token |
+| AD-31 | decidida | 01/12, Renan | LinkedIn com `REMOTO_POR_FILTRO = False` e só o escopo `rj`; vaga do LinkedIn só é remota se o título ou o texto disserem | a Milena viu vagas «remotas» que não eram: 603 das 934 remotas vinham só do filtro `f_WT=2`, que o endpoint de convidado ignora (porteiro em São Luís, vendedor em Betim), nenhuma do RJ; o Renan aprovou a correção |
 
 ## 7. Requisitos não funcionais
 

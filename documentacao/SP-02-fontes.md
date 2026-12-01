@@ -1,10 +1,10 @@
 # SP-02 - Fontes
 Projeto: buscador-vagas
-Versão: 1.3 (aprovada)
+Versão: 1.4 (aprovada)
 Data: 2026-11-28
 Papel: especificar, por fonte, como buscar, como ler cada campo e o que se sabe e não se sabe dela.
 Consumidores: quem codifica `collector/sources/*.py` e o `extract` que alimenta SP-03.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26). v1.3 (2026-11-29): InfoJobs, Sólides e LinkedIn adiantados para a onda 3 a pedido do Renan, com endereço, escopos, ordem e campos (§3, §4.1).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão; endpoint da Gupy do desenho inicial com 404 (EA-01). v0.2 (2026-11-28, Renan): escopos por fonte; fontes sem ordem por data com `parar_por_conhecidas = false`; Adzuna com 1 página e só escopo `rj`; `Extracted` com salário numérico, salário previsto, texto da data relativa e trecho; exemplos gravados anonimizados. v0.3 (2026-11-28, Renan): trecho limpo de HTML e cortado em 297 mais «...» (CQ-SP02-06); `REMOTO_POR_FILTRO` por fonte (CQ-SP02-07, AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.1): Gupy redescoberta (EF-09): endpoint, escopos, ordem, campos; exemplos gravados em `collector/tests/exemplos/gupy/`. v1.2 (2026-11-29, na T2.4): Adzuna fora e Jooble na onda 2 (AD-26). v1.3 (2026-11-29): InfoJobs, Sólides e LinkedIn adiantados para a onda 3 a pedido do Renan, com endereço, escopos, ordem e campos (§3, §4.1). v1.4 (2026-12-01, Renan): LinkedIn só com escopo `rj` e `REMOTO_POR_FILTRO = False`: o endpoint de convidado ignora o `f_WT=2` e devolveu vagas presenciais do Brasil inteiro (AD-31).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Fontes do MVP); planilha das 18 fontes; testes de 27/11; revisão técnica 2, itens 6 e 9.
 Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -34,7 +34,7 @@ Regido por: SP-01 (o contrato); `CEREBRO\metodos\PADRAO-ouro.md`.
 | Catho | 4 | páginas `catho.com.br/vagas/{termo}/{cidade-uf}/` | `rj`: por cidade; `remoto_br`: a confirmar | da fonte | a confirmar | URL da vaga | a confirmar | a fazer |
 | InfoJobs | 3 (adiantada) | `GET infojobs.com.br/vagas-de-emprego-{termo, espaços como +}-em-rio-janeiro.aspx?campo=griddate&orden=desc&Page={n}` (HTML) | `rj` só (sem filtro de remoto) | por data | o número no link (`__{id}.aspx`) | link da vaga | `js_date` do card (data e hora), `exata` | onda 3 |
 | Sólides | 3 (adiantada) | `GET vagas.solides.com.br/vagas/{termo em slug}/RJ?page={n}` (a lista vem no payload da página, `initialData.data`) | `rj` só | `createdAt` decrescente | `id` | `{slug}.vagas.solides.com.br/vaga/{id}` | `createdAt` (dia), `exata` | onda 3 (EF-12) |
-| LinkedIn | 3 (adiantada) | endpoint de convidado `linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search` (ver abaixo da tabela) | `rj`: `location=Rio de Janeiro, Brazil`; `remoto_br`: `location=Brazil&f_WT=2` (`REMOTO_POR_FILTRO = True`) | sem ordem garantida | `data-entity-urn` | `linkedin.com/jobs/view/{id}` | `<time datetime>` (dia), `exata` | onda 3; ver abaixo da tabela |
+| LinkedIn | 3 (adiantada) | endpoint de convidado `linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search` (ver abaixo da tabela) | só `rj`: `location=Rio de Janeiro, Brazil` (`REMOTO_POR_FILTRO = False`; o `f_WT=2` não é respeitado pelo endpoint de convidado, AD-31) | sem ordem garantida | `data-entity-urn` | `linkedin.com/jobs/view/{id}` | `<time datetime>` (dia), `exata` | onda 3; ver abaixo da tabela |
 
 **LinkedIn, detalhe.** Parâmetros `keywords`, `location`, `start` e `f_TPR`; página de 10 vagas (`start` de 10 em 10); `f_TPR=r604800` limita à última semana. O endpoint recusa com 429 depois de poucos pedidos seguidos: intervalo longo entre pedidos e poucas páginas por busca; bloqueado, aparece na saúde e as outras fontes seguem.
 
@@ -73,7 +73,7 @@ A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)
 | `date_precision` | enum | R8 | `exata` | `exata` |
 
 - **CQ-SP02-06** O `snippet` DEVE vir só do que a fonte já entrega na listagem; NÃO DEVE haver pedido a mais por vaga para obtê-lo (AD-10). Antes de medir, o texto é limpo, nesta ordem: tags HTML removidas (cada tag vira espaço), entidades decodificadas (`html.unescape`), espaços colapsados e pontas aparadas. Texto limpo com mais de 300 caracteres é cortado no último espaço até o caractere 297 e recebe «...», e assim fica com no máximo 300 (o limite do banco, DOC-05 CQ-05-06). Sem espaço até o 297, corta no 297. Texto limpo vazio vira `None`.
-- **CQ-SP02-07** Todo módulo de fonte DEVE declarar `REMOTO_POR_FILTRO`: `True` quando a busca de escopo `remoto_br` usa o filtro de remoto da própria fonte (o LinkedIn com `f_WT=2`), `False` quando usa termo de busca ou a fonte não tem esse escopo. SP-03 R3 usa essa declaração (AD-25).
+- **CQ-SP02-07** Todo módulo de fonte DEVE declarar `REMOTO_POR_FILTRO`: `True` quando a busca de escopo `remoto_br` usa o filtro de remoto da própria fonte (a Gupy com `workplaceType=remote`) e o filtro foi conferido contra as vagas que ele devolve, `False` quando a fonte não respeita o filtro (o LinkedIn, AD-31), quando usa termo de busca ou a fonte não tem esse escopo. SP-03 R3 usa essa declaração (AD-25).
 
 | `snippet` da fonte | `snippet` gravado |
 |---|---|

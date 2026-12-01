@@ -1,10 +1,10 @@
 # SP-03 - Normalização
 Projeto: buscador-vagas
-Versão: 1.2 (aprovada)
+Versão: 1.3 (aprovada)
 Data: 2026-11-28
 Papel: especificar como cada vaga bruta vira uma vaga normalizada ou um descarte, só com regras.
 Consumidores: quem codifica `collector/normalize/`; quem escreve os testes; SP-04, que recebe o resultado.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4. v1.2 (2026-11-29): descarte `banco_de_talentos` em §5 (EF-11).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão. v0.2 (2026-11-28, Renan): uma regra só de quando roda (`normalized_at`); `norm` definido; R2 tira só graus de senioridade e compara com `fuzz.ratio`; R3 só aceita «remoto» do texto em expressão explícita; R6 com contexto de salário e salário previsto ignorado; R7 com escopo da busca; R8 relativa contada de `last_seen_at`; dicionário de teste. v0.3 (2026-11-28, Renan): R3 passo 4, a busca remota pelo filtro da fonte conta como remota (AD-25); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): §9, as leituras de implementação da T2.4. v1.2 (2026-11-29): descarte `banco_de_talentos` em §5 (EF-11). v1.3 (2026-12-01, Renan): R3 passo 4 só para fonte com filtro conferido; LinkedIn fora (AD-31).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Normalização); DOC-03; DOC-04 (AD-01, AD-15, AD-17); revisão técnica 2, itens 1, 5 e 9.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -97,7 +97,7 @@ Exemplos com o dicionário de teste de `collector/tests/dados/` (CQ-SP03-09):
 ### R3. Modalidade
 
 **Entrada:** `work_mode_hint`, `title`, `text_for_rules`, `search_scope` da vaga bruta, `REMOTO_POR_FILTRO` da fonte (SP-02 CQ-SP02-07).
-**Lógica:** 1) `work_mode_hint` pelo mapa da fonte em `palavras.yaml`; 2) senão, as regex do título; 3) senão, as regex do texto; 4) senão, se `search_scope = remoto_br` e a fonte tem `REMOTO_POR_FILTRO = True`, `remoto` (AD-25: a busca pediu só remotas pelo filtro da fonte). O passo 4 só decide quando os três primeiros deram `nao_informada`; o empate de `remoto` com `presencial` num texto continua `nao_informada` e não passa ao passo 4.
+**Lógica:** 1) `work_mode_hint` pelo mapa da fonte em `palavras.yaml`; 2) senão, as regex do título; 3) senão, as regex do texto; 4) senão, se `search_scope = remoto_br` e a fonte tem `REMOTO_POR_FILTRO = True`, `remoto` (AD-25: a busca pediu só remotas pelo filtro da fonte). Só vale para fonte cujo filtro foi conferido; o LinkedIn declara `False` (AD-31). O passo 4 só decide quando os três primeiros deram `nao_informada`; o empate de `remoto` com `presencial` num texto continua `nao_informada` e não passa ao passo 4.
 
 | Valor | No título (sobre `norm`) | No texto (sobre `norm`) |
 |---|---|---|

@@ -45,4 +45,4 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EF-11 | Vaga de banco de talentos entra na lista? (era a EA-15) | não: «banco de talentos fora» (Renan, 29/11) | descarte `banco_de_talentos` (SP-03 §5; DOC-05 §2.2) |
 | EF-10 | Como a Adzuna busca remotas (era a EA-12) | sem efeito: a Adzuna saiu (Renan, 29/11) | AD-26 |
 | EF-09 | O endpoint público da Gupy (o do desenho dava 404) | `GET portal.gupy.io/api/job-search/jobs`, achado no código da página de busca em 29/11 (equipe técnica, T2.1) | SP-02 §3 e §4 |
-| EF-08 | Vaga remota achada pelo filtro da fonte sem «remoto» no texto | conta como remota (Renan, 28/11) | AD-25; SP-02 CQ-SP02-07; SP-03 R3 |
+| EF-08 | Vaga remota achada pelo filtro da fonte sem «remoto» no texto | conta como remota (Renan, 28/11), só em fonte cujo filtro funciona; o LinkedIn não (01/12) | AD-25; AD-31; SP-02 CQ-SP02-07; SP-03 R3 |
