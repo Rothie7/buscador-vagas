@@ -43,6 +43,11 @@ jobs:
             python -m collector.run --batch "$GITHUB_RUN_ID"
           fi
 
+      - name: classificar antes das descricoes
+        # CQ-07-05: as vagas novas entram na lista já, e ganham job_id, que o passo descricoes exige
+        if: always()
+        run: python -m collector.normalize
+
       - name: descricoes
         # CQ-07-05 (AD-32): abre a página das vagas novas do LinkedIn e do InfoJobs; roda mesmo se fontes falhou
         if: always() && env.FONTE_DE_TESTE != 'true'

@@ -84,7 +84,7 @@ A coluna da Adzuna fica como registro: a fonte saiu (AD-26). O `extract(payload)
 
 ### 4.2 Descrição pela página da vaga (AD-32)
 
-A listagem do LinkedIn não traz descrição, e a do InfoJobs traz só um trecho de uns 200 caracteres e não traz a modalidade quando ela não é presencial. Por isso 526 das 541 vagas do LinkedIn e 173 do InfoJobs ficavam com modalidade `nao_informada`. O passo `descricoes` da rodada (DOC-07 §2), entre `fontes` e `normalizar`, abre a página de cada vaga dessas duas fontes uma vez:
+A listagem do LinkedIn não traz descrição, e a do InfoJobs traz só um trecho de uns 200 caracteres e não traz a modalidade quando ela não é presencial. Por isso 526 das 541 vagas do LinkedIn e 173 do InfoJobs ficavam com modalidade `nao_informada`. O passo `descricoes` da rodada (DOC-07 CQ-07-05), entre uma classificação e outra, abre a página de cada vaga dessas duas fontes uma vez:
 
 - **Quais vagas:** as brutas ligadas a uma vaga (`job_id` preenchido) e sem a chave `detalhe` no `payload`, das mais novas para as mais velhas, até `detalhes_max` por rodada (`buscas.yaml`). As descartadas não são abertas. O acervo antigo entra aos poucos, nas rodadas seguintes.
 - **Endereço:** LinkedIn `linkedin.com/jobs-guest/jobs/api/jobPosting/{id}`; InfoJobs, o `data-href` do card.

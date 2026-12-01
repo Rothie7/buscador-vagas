@@ -139,11 +139,11 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 13</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 14</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
-    <span>Atualizado em <b>29/11/2026</b></span>
+    <span>Atualizado em <b>01/12/2026</b></span>
     <span>Repositório <b class="mono">github.com/Rothie7/buscador-vagas</b> (público)</span>
     <span>Hub no Obsidian <b class="mono">CEREBRO\projetos\buscador-vagas.md</b></span>
   </div>
@@ -155,7 +155,7 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Onda 1: banco criado no Supabase (T1.2) e código da coleta ajustado à SP-01 (T1.1), e teste de arquitetura (T1.4). Onda 1 fechada em 29/11. Onda 2 aceita em 29/11, só com a Gupy: a primeira rodada real gravou 103 vagas do RJ e remotas na lista, e descartou 13 de banco de talentos. A Gupy roda todo dia às 06:17. A Jooble espera o acesso ao Brasil (EA-02).</p>
+      <p>Site no ar com quatro fontes (Gupy, InfoJobs, Sólides, LinkedIn), login por e-mail e senha (AD-29) e cor laranja. Em 01/12: o Supabase passa a disparar a coleta às 06:17 (AD-30); o filtro de remoto do LinkedIn não vale e saiu (AD-31); a rodada abre a página das vagas do LinkedIn e do InfoJobs para ler a descrição e a modalidade (AD-32).</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
@@ -184,6 +184,15 @@ html { scroll-behavior: smooth; }
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 14 (01/12): disparo pelo banco e a modalidade certa</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>O agendamento do GitHub atrasou horas e pulou horários. Agora o Supabase chama o GitHub às 06:17 em ponto (pg_cron, AD-30); os horários do GitHub ficam de reserva.</li>
+      <li>603 das 934 vagas «remotas» eram presenciais de fora do RJ: o LinkedIn ignora o filtro de remoto na consulta pública. O LinkedIn agora só marca remota pelo título ou pelo texto, e busca só no RJ (AD-31).</li>
+      <li>Com isso, 97% das vagas do LinkedIn ficaram «modalidade não informada», porque a listagem não traz descrição. O passo novo <code>descricoes</code> abre a página de cada vaga nova do LinkedIn e do InfoJobs uma vez e guarda a descrição; a modalidade, o contrato e o trecho do card saem dela (AD-32).</li>
+      <li>Login por e-mail e senha no lugar do link mágico (AD-29), selo «Nova» só para publicada em até 48 h, linha da última busca no topo e cor laranja.</li>
+    </ul>
+  </div>
   <h3>Versão 13 (30/11): site no ar, quatro fontes e visual novo</h3>
   <div class="mudou">
     <ul class="lista">
@@ -441,7 +450,7 @@ sequenceDiagram
   participant S as Coletor
   participant DB as Postgres
   participant N as Passo normalizar
-  GA->>P: todo dia 06:17, um job só, cada fonte ligada em sequência
+  GA->>P: 06:17, disparado pelo Supabase; um job só, cada fonte ligada em sequência
   alt sem coletor
     P->>DB: linha erro "sem coletor"
   else fora do dia, a_cada_dias
@@ -457,11 +466,12 @@ sequenceDiagram
     end
     P->>DB: fecha a linha: ok, erro ou bloqueado
   end
+  GA->>P: passo descricoes: abre a página das vagas novas do LinkedIn e do InfoJobs
   GA->>N: depois de todas as fontes, mesmo se alguma falhou
   N->>DB: normaliza toda bruta pendente, grava vagas
 </pre>
     </div>
-    <figcaption><b>Uma fonte que falha não derruba as outras.</b> As fontes rodam uma depois da outra no mesmo job, cada passagem isolada; o passo de coleta tem 4 horas, e o GitHub corta o job em 6 (AD-21 recusada). A normalização pega toda vaga bruta ainda não normalizada, inclusive a de uma passagem que caiu no meio. A descrição completa não é buscada; o trecho vem só quando a listagem já o traz.</figcaption>
+    <figcaption><b>Uma fonte que falha não derruba as outras.</b> As fontes rodam uma depois da outra no mesmo job, cada passagem isolada; o passo de coleta tem 4 horas, e o GitHub corta o job em 6 (AD-21 recusada). A normalização pega toda vaga bruta ainda não normalizada, inclusive a de uma passagem que caiu no meio. No LinkedIn e no InfoJobs, o passo <code>descricoes</code> abre a página de cada vaga uma vez, até um limite por rodada, e a vaga é reclassificada com a descrição (AD-32).</figcaption>
   </figure>
 </section>
 
@@ -505,9 +515,9 @@ stateDiagram-v2
         <tr><td>Jooble</td><td class="num">2</td><td>API oficial, 100 pedidos por dia</td><td>atualização</td><td><span class="pill wait">falta o acesso ao Brasil · EA-02</span></td></tr>
         <tr><td>Indeed</td><td class="num">4</td><td>JobSpy</td><td>exata</td><td><span class="pill todo">a fazer · EA-13</span></td></tr>
         <tr><td>Catho</td><td class="num">4</td><td>Páginas de busca por cidade</td><td>a confirmar</td><td><span class="pill todo">a fazer</span></td></tr>
-        <tr><td>InfoJobs</td><td class="num">3</td><td>Páginas de busca do RJ, por data</td><td>exata</td><td><span class="pill ok">ligada</span></td></tr>
+        <tr><td>InfoJobs</td><td class="num">3</td><td>Páginas de busca do RJ, por data; descrição pela página da vaga</td><td>exata</td><td><span class="pill ok">ligada</span></td></tr>
         <tr><td>Sólides</td><td class="num">3</td><td>Portal público, lista na página</td><td>exata (dia)</td><td><span class="pill ok">ligada</span></td></tr>
-        <tr><td>LinkedIn</td><td class="num">3</td><td>Endpoint de convidado, devagar</td><td>exata (dia)</td><td><span class="pill ok">ligada</span></td></tr>
+        <tr><td>LinkedIn</td><td class="num">3</td><td>Endpoint de convidado, devagar, só RJ (AD-31); descrição pela página da vaga</td><td>exata (dia)</td><td><span class="pill ok">ligada</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -718,7 +728,7 @@ sequenceDiagram
       <thead><tr><th>Workflow</th><th>Quando</th><th>O que faz</th><th>Situação</th></tr></thead>
       <tbody>
         <tr><td><code>testes</code></td><td>A cada push</td><td>pytest e busca de segredos no repositório público</td><td><span class="pill ok">pronto</span></td></tr>
-        <tr><td><code>coletar</code></td><td>Todo dia 06:17 e à mão</td><td>Um job: as fontes em sequência, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
+        <tr><td><code>coletar</code></td><td>06:17, disparado pelo Supabase (AD-30); reservas do GitHub às 06:17, 07:17 e 10:17; e à mão</td><td>Um job: as fontes em sequência, as descrições, depois a classificação, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -790,6 +800,10 @@ sequenceDiagram
         <tr><td class="num">26</td><td>Adzuna sai (sem plano gratuito); Jooble entra na onda 2</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">27</td><td>Botão Copiar e o visual aprovado (violeta, logo do Lavra)</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">28</td><td>Milena na equipe do Supabase, sem SMTP próprio</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">29</td><td>Login por e-mail e senha no lugar do link mágico</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">30</td><td>O Supabase dispara a coleta às 06:17; o GitHub fica de reserva</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">31</td><td>O filtro de remoto do LinkedIn não vale; LinkedIn só no RJ</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">32</td><td>Descrição pela página da vaga no LinkedIn e no InfoJobs</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
       </tbody>
     </table>
   </div>
