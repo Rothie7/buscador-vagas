@@ -79,7 +79,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 | CQ-05-07 | 5 | integração com o banco |
 | CQ-06-01, 05 | 1 | CI e unitário dos padrões |
 | CQ-06-02 a 04 | 3 | integração e conferência no painel |
-| CQ-07-01 a 03 | 1 | execução do workflow; CQ-07-03 também unitário |
+| CQ-07-01 a 04 | 1 | execução do workflow; CQ-07-03 também unitário |
 | CQ-SP01-01 a 15 | 1 | unitário, sem rede e sem banco |
 | CQ-SP02-01 a 07 | 2 e 4 | unitário sobre exemplo gravado |
 | CQ-SP03-01 a 09 | 2 | unitário com as tabelas; CQ-SP03-01 em integração |

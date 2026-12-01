@@ -1,10 +1,10 @@
 # DOC-05 - Modelo de dados físico
 Projeto: buscador-vagas
-Versão: 1.3 (aprovada)
+Versão: 1.4 (aprovada)
 Data: 2026-11-28
 Papel: o esquema do banco tal como será criado; a migração copia este DDL.
 Consumidores: quem escreve `db/migrations/`.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11). v1.3 (2026-11-29, na onda 3): §2.3, migração 004 (`saude_classificacao()`).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11). v1.3 (2026-11-29, na onda 3): §2.3, migração 004 (`saude_classificacao()`). v1.4 (2026-12-01, Renan): §2.4, migração 005: `pg_cron` dispara a coleta às 06:17 (AD-30).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-03 §3 a §5; revisão técnica 2, itens 7 e 10.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -182,6 +182,32 @@ begin
         grant execute on function saude_classificacao() to service_role;
     end if;
 end $$;
+```
+
+### 2.4 Migração 005: o banco dispara a coleta diária (AD-30)
+
+O agendamento do GitHub atrasou horas e pulou horários em 30/11 e 01/12. O `pg_cron` do Supabase chama a API do GitHub às 06:17 de Brasília e pede o `coletar` (`workflow_dispatch`). O token do GitHub (só Actions, só este repositório) fica no Vault do Supabase:
+
+```sql
+create extension if not exists pg_cron with schema pg_catalog;
+create extension if not exists pg_net with schema extensions;
+
+-- o token fica no Vault do Supabase (nome «github_disparo_token»), gravado à mão, nunca no repositório
+select cron.schedule(
+    'buscador-coleta-diaria',
+    '17 9 * * *',
+    $job$
+    select net.http_post(
+        url := 'https://api.github.com/repos/Rothie7/buscador-vagas/actions/workflows/coletar.yml/dispatches',
+        headers := jsonb_build_object(
+            'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'github_disparo_token'),
+            'Accept', 'application/vnd.github+json',
+            'User-Agent', 'buscador-agendador',
+            'X-GitHub-Api-Version', '2022-11-28'),
+        body := jsonb_build_object('ref', 'main')
+    );
+    $job$
+);
 ```
 
 A tabela `schema_migrations` também é criada por `collector.migrate` antes de aplicar o primeiro arquivo, com o mesmo DDL. Por isso as duas criações usam `if not exists`: a migração `001` roda depois da criação feita pelo `migrate` e não DEVE falhar por a tabela já existir.
