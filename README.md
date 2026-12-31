@@ -26,7 +26,7 @@ flowchart LR
     H -.-> G
 ```
 
-1. **Collection** (`collector/run.py`) runs on GitHub Actions on a schedule (with backup slots, since GitHub's scheduler gives no time guarantee). Sources run one after another; a source that fails or gets rate-limited never stops the others. Raw payloads are stored untouched, so everything can be reprocessed later without collecting again.
+1. **Collection** (`collector/run.py`) runs on GitHub Actions on a schedule (with backup slots that retry only the sources that failed or were rate-limited earlier that day). Sources run one after another; a source that fails or gets rate-limited never stops the others. Raw payloads are stored untouched, so everything can be reprocessed later without collecting again.
 2. **Normalization** (`collector/normalize/`) turns each raw posting into a job or a discard, using dictionaries in `config/` and fuzzy matching with `rapidfuzz`.
 3. **Deduplication** (`collector/dedup.py`) links each posting to an existing job or a new one, and rebuilds the job from all its postings. Fields that depend on each other (salary, location, area) are always taken whole from a single source. Postings are processed in batches: 4,776 postings in about 17 seconds.
 4. **The web app** (`web/`) only reads from the database. Authentication is email and password via Supabase Auth, authorization is checked on the server, and the service key never reaches the browser.

@@ -242,14 +242,37 @@ def test_sp04_passo_normalizar_no_postgres(conn):
     assert reason == "fora_do_rj"
     assert process(repo, load_dicts(Path(__file__).parent / "dados"), ext, only_ids=ids).read == 0  # nada pendente
 
-def test_cq_07_03_horas_desde_qualquer_passagem_ok_ignora_a_de_teste(conn):
-    from collector.store import PostgresStore
 
-    store = PostgresStore(conn=conn)
-    run = store.start_run("teste", "b")
-    store.finish_run(run, 0, 0, 0, "ok", None)
-    antes = store.hours_since_any_ok()
-    assert antes is None or antes > 0.01        # a passagem da fonte de teste não conta
-    run = store.start_run("gupy", "b")
-    store.finish_run(run, 0, 0, 0, "ok", None)
-    assert 0 <= store.hours_since_any_ok() < 0.01
+def test_cq_05_07_retencao(conn):
+    """Aceite da onda 5 (DOC-08 §4): 91 dias sai, 89 fica; e a vaga com uma bruta recente fica inteira."""
+    from collector.config import RetentionConfig
+    from collector.retencao import clean
+
+    def vaga(*dias, ligada=True):
+        jid = None
+        if ligada:
+            sql, p = _job()
+            jid = conn.execute(sql, p).fetchone()[0]
+        brutas = []
+        for d in dias:
+            sql, p = _raw(source_job_id=f"ret-{uuid.uuid4()}", job_id=jid)
+            rid = conn.execute(sql, p).fetchone()[0]
+            conn.execute("update raw_jobs set last_seen_at = clock_timestamp() - make_interval(days => %s) "
+                         "where id = %s", (d, rid))
+            brutas.append(rid)
+        return jid, brutas
+
+    velha, nova, mista = vaga(91), vaga(89), vaga(91, 1)
+    solta_velha, solta_nova = vaga(91, ligada=False), vaga(89, ligada=False)
+    runs = [conn.execute("insert into collector_runs (batch_id, source, started_at, finished_at, status) values "
+                         "('b', 'teste', clock_timestamp() - make_interval(days => %s), clock_timestamp(), 'ok') "
+                         "returning id", (d,)).fetchone()[0] for d in (181, 179)]
+    clean(conn, RetentionConfig(90, 180))
+
+    def existem(tabela, ids):
+        return {r[0] for r in conn.execute(f"select id from {tabela} where id = any(%s)", (ids,))}
+
+    assert existem("jobs", [velha[0], nova[0], mista[0]]) == {nova[0], mista[0]}
+    todas = velha[1] + nova[1] + mista[1] + solta_velha[1] + solta_nova[1]
+    assert existem("raw_jobs", todas) == set(nova[1] + mista[1] + solta_nova[1])
+    assert existem("collector_runs", runs) == {runs[1]}

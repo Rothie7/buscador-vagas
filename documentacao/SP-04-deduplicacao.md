@@ -81,7 +81,7 @@ Grupo sem nenhuma bruta que o preencha fica com os valores da bruta de maior pri
 - **CQ-SP04-02** `published_at` da vaga DEVE ser a menor entre as brutas ligadas.
 - **CQ-SP04-03** `url` da vaga DEVE ser a da bruta de maior prioridade de §4.
 - **CQ-SP04-04** A tabela de §5 DEVE estar copiada num teste.
-- **CQ-SP04-05** Só esta spec DEVE escrever em `jobs`.
+- **CQ-SP04-05** Só esta spec DEVE escrever em `jobs`; a retenção (DOC-05 §4) só apaga.
 - **CQ-SP04-06** Duas vagas que já existem NÃO DEVEM ser juntadas; vale mais uma vaga repetida que uma junção errada.
 - **CQ-SP04-07** Os campos de um mesmo grupo de §3 DEVEM vir todos da mesma bruta.
 

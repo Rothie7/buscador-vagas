@@ -73,6 +73,10 @@ coleta:
   timeout_s: 30               # SP-01 H2
   retry_after_max_s: 60       # SP-01 H4: teto de toda espera
 
+retencao:                     # DOC-05 §4 (AD-34); nenhum dos dois pode ficar abaixo de 30
+  dias: 90                    # vaga que a fonte não mostra há 90 dias sai do banco
+  passagens_dias: 180         # histórico das passagens (saúde)
+
 # Uma entrada por fonte, na ordem em que a rodada as faz.
 # parar_por_conhecidas é obrigatório: true só para fonte que ordena por data (SP-02 CQ-SP02-01).
 # Fonte ligada sem coletor grava erro; por isso cada uma só liga quando o coletor existe.

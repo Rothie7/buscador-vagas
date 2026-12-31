@@ -480,16 +480,41 @@ def test_erro_cortado_no_teto_do_banco():
     assert clip_error("curto") == "curto"
 
 
-def test_cq_07_03_horario_de_reserva_nao_coleta_se_ja_buscou():
+def test_cq_07_03_reserva_roda_so_a_fonte_que_falta():
+    class S:
+        horas = {"ok_hoje": 3.0, "bloqueada_hoje": 24.0, "nunca": None}
+        abertas: list[str] = []
+
+        def hours_since_last_ok(self, source):
+            return self.horas[source]
+
+        def record_closed_run(self, source, batch_id, status, error):
+            self.abertas.append(source)     # sem coletor: a linha mostra que a fonte tentou rodar
+
+    fontes = {n: SourceConfig(n, enabled=True) for n in S.horas} | {"desligada": SourceConfig("desligada")}
+    cfg = SearchConfig(terms=(("t", "A"),), sources=fontes, collect=CollectConfig())
+    s = S()
+    run_all(cfg, s, {}, "b", reserve_hours=20)
+    assert s.abertas == ["bloqueada_hoje", "nunca"]
+    s.abertas.clear()
+    run_all(cfg, s, {}, "b")                # a rodada principal roda todas as ligadas
+    assert s.abertas == ["ok_hoje", "bloqueada_hoje", "nunca"]
+
+
+def test_cq_07_03_reserva_respeita_a_cada_dias():
     from collector.run import ja_buscou
 
     class S:
-        def __init__(self, h):
-            self.h = h
+        def hours_since_last_ok(self, source):
+            return 24.0
 
-        def hours_since_any_ok(self):
-            return self.h
+    assert ja_buscou(SourceConfig("f", enabled=True, every_days=2), S(), 20) is True
+    assert ja_buscou(SourceConfig("f", enabled=True), S(), 20) is False
 
-    assert ja_buscou(S(3.0), 20) is True        # buscou há 3 horas: a reserva não coleta
-    assert ja_buscou(S(21.0), 20) is False      # ontem: coleta
-    assert ja_buscou(S(None), 20) is False      # nunca buscou: coleta
+
+def test_ad_34_retencao_padrao_e_minimo(tmp_path):
+    base = "areas: {A: [t]}\nfontes: {}\n"
+    r = load_search_config(write(tmp_path, base)).retention
+    assert (r.days, r.runs_days) == (90, 180)
+    with pytest.raises(ConfigError):         # abaixo do maior período do site
+        load_search_config(write(tmp_path, base + "retencao: {dias: 29}\n"))

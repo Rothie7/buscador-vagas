@@ -4,12 +4,16 @@ name: coletar
 on:
   schedule:
     - cron: "17 9 * * *"          # 06:17 de Brasília [EM ABERTO: EA-08]
-    - cron: "17 10 * * *"         # 07:17, reserva: só coleta se não houve busca em 20 h (CQ-07-03)
+    - cron: "17 10 * * *"         # 07:17, reserva: só as fontes sem busca ok em 20 h (CQ-07-03)
     - cron: "17 13 * * *"         # 10:17, reserva
   workflow_dispatch:
     inputs:
       fonte_de_teste:
         description: "Rodar só a fonte de teste (3 vagas fixas, sem rede; aceite da onda 1)"
+        type: boolean
+        default: false
+      reserva:
+        description: "Só as fontes sem busca ok nas últimas 20 h (como os horários de reserva)"
         type: boolean
         default: false
 
@@ -24,6 +28,7 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       FONTE_DE_TESTE: ${{ inputs.fonte_de_teste }}
+      RESERVA: ${{ inputs.reserva }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -36,8 +41,8 @@ jobs:
         run: |
           if [ "$FONTE_DE_TESTE" = "true" ]; then
             python -m collector.run --batch "$GITHUB_RUN_ID" --fonte-de-teste
-          elif [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
-            # o schedule do GitHub não tem garantia: os três horários tentam, e só o primeiro do dia coleta
+          elif [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$RESERVA" = "true" ]; then
+            # a reserva busca só o que falta no dia: a fonte bloqueada ou com erro, horas depois (AD-33)
             python -m collector.run --batch "$GITHUB_RUN_ID" --pular-se-buscou-em 20
           else
             python -m collector.run --batch "$GITHUB_RUN_ID"
@@ -60,3 +65,8 @@ jobs:
         # Até a normalização existir (onda 2, T2.4), o passo é pulado.
         if: always() && hashFiles('collector/normalize/run.py') != ''
         run: python -m collector.normalize
+
+      - name: limpeza
+        # DOC-05 §4 (AD-34): apaga as vagas que nenhuma fonte mostra há 90 dias
+        if: always() && env.FONTE_DE_TESTE != 'true'
+        run: python -m collector.retencao

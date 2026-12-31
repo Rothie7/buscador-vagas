@@ -149,8 +149,10 @@ def test_cq_04_03_fonte_pode_importar_o_comum(tmp_path):
 
 
 def test_cq_sp04_05_so_a_gravacao_da_vaga_escreve_em_jobs():
-    """Só collector/normalize/repo.py (a SP-04) tem insert, update ou delete em jobs."""
+    """Só a gravação da vaga (SP-04) escreve em jobs; a retenção (DOC-05 §4) só apaga."""
     write = re.compile(r"(insert\s+into|update|delete\s+from)\s+jobs\b", re.IGNORECASE)
-    found = [str(p.relative_to(ROOT)) for p in (ROOT / "collector").rglob("*.py")
-             if "tests" not in p.parts and write.search(p.read_text(encoding="utf-8"))]
-    assert found == [str(Path("collector/normalize/repo.py"))]
+    found = {p.relative_to(ROOT).as_posix(): {m.lower().split()[0] for m in write.findall(p.read_text(encoding="utf-8"))}
+             for p in (ROOT / "collector").rglob("*.py")
+             if "tests" not in p.parts and write.search(p.read_text(encoding="utf-8"))}
+    assert set(found) == {"collector/normalize/repo.py", "collector/retencao.py"}
+    assert found["collector/retencao.py"] == {"delete"}

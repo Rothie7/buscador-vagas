@@ -1,10 +1,10 @@
 # DOC-05 - Modelo de dados físico
 Projeto: buscador-vagas
-Versão: 1.4 (aprovada)
+Versão: 1.5 (aprovada)
 Data: 2026-11-28
 Papel: o esquema do banco tal como será criado; a migração copia este DDL.
 Consumidores: quem escreve `db/migrations/`.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11). v1.3 (2026-11-29, na onda 3): §2.3, migração 004 (`saude_classificacao()`). v1.4 (2026-12-01, Renan): §2.4, migração 005: `pg_cron` dispara a coleta às 06:17 (AD-30).
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, substituindo a migração escrita antes das specs. v0.2 (2026-11-28, Renan): `check` da área, `snippet`, `search_scope`, `normalized_at`, `batch_id` no lugar de `run_started_at`, `schema_migrations` com RLS, sem `pg_trgm`; retenção pela última vez vista (§4). v0.3 (2026-11-28, Renan): `schema_migrations` com `if not exists` (CQ-05-08); função `db_size_bytes()` para a saúde (CQ-05-09); revisão técnica 3. v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T1.2): §2.1, migração 002 e CQ-05-10, porque o Supabase concede execute a anon em função nova; achado pelo teste de CQ-05-09. v1.2 (2026-11-29): §2.2, migração 003 (`banco_de_talentos` em `discard_reason`, EF-11). v1.3 (2026-11-29, na onda 3): §2.3, migração 004 (`saude_classificacao()`). v1.4 (2026-12-01, Renan): §2.4, migração 005: `pg_cron` dispara a coleta às 06:17 (AD-30). v1.5 (2026-12-31, Renan): §4, retenção decidida (AD-34).
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: DOC-03 §3 a §5; revisão técnica 2, itens 7 e 10.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`.
@@ -229,13 +229,13 @@ O site lê o tamanho do banco chamando `db_size_bytes()` pelo `rpc` do Supabase,
 
 Sabotagem: com o `revoke` comentado, o teste de CQ-05-04 DEVE ficar vermelho.
 
-## 4. Retenção [EM ABERTO: EA-09]
+## 4. Retenção (AD-34)
 
-Proposta, que roda no fim da normalização:
+`python -m collector.retencao`, último passo da rodada; `--simular` conta e desfaz. Os prazos moram em `config/buscas.yaml` (`retencao`), e nenhum pode ficar abaixo de 30 dias, o maior período do site:
 
 | Dado | Regra |
 |---|---|
-| Vaga bruta | apagar quando `last_seen_at` passou de 90 dias (a fonte não mostra mais a vaga há 90 dias) |
+| Vaga bruta | apagar quando `last_seen_at` passou de 90 dias (a fonte não mostra mais a vaga há 90 dias); a ligada a uma vaga só sai se todas as brutas daquela vaga passaram |
 | Vaga | apagar quando não tiver mais nenhuma vaga bruta ligada |
 | `collector_runs` | apagar acima de 180 dias |
 

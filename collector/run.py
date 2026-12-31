@@ -102,9 +102,11 @@ def run_source(
 
 
 def run_all(
-    config: SearchConfig, store: Store, factories: Mapping[str, Factory], batch_id: str, only: str | None = None
+    config: SearchConfig, store: Store, factories: Mapping[str, Factory], batch_id: str, only: str | None = None,
+    reserve_hours: float | None = None,
 ) -> int:
-    """Sem `only`, todas as fontes de buscas.yaml, na ordem do arquivo. Saída 1 se alguma passagem deu 1."""
+    """Sem `only`, todas as fontes de buscas.yaml, na ordem do arquivo. Saída 1 se alguma passagem deu 1.
+    Com `reserve_hours`, só as fontes sem passagem ok nesse tempo (CQ-07-03)."""
     if only is not None and only not in config.sources:
         log.error("fonte %s não está em config/buscas.yaml", only)
         return 1
@@ -113,6 +115,9 @@ def run_all(
         if only is not None and name != only:
             continue
         try:
+            if reserve_hours is not None and src.enabled and ja_buscou(src, store, reserve_hours):
+                log.info("%s: já teve busca ok, este horário de reserva não a repete", name)
+                continue
             code = max(code, run_source(src, config, store, factories, batch_id))
         except StoreError as exc:  # CQ-SP01-08: a linha fica 'rodando' e a saúde a mostra como erro
             log.error("%s: falha do banco: %s", name, exc)
@@ -123,10 +128,11 @@ def run_all(
     return code
 
 
-def ja_buscou(store: Store, horas: float) -> bool:
-    """CQ-07-03: no agendamento, a rodada não coleta se houve passagem ok nas últimas `horas`."""
-    h = store.hours_since_any_ok()
-    return h is not None and h < horas
+def ja_buscou(src: SourceConfig, store: Store, horas: float) -> bool:
+    """CQ-07-03: no horário de reserva, a fonte com passagem ok nas últimas `horas` não roda de novo, e a que
+    falhou ou foi bloqueada roda. Fora do dia dela (a_cada_dias), também não."""
+    h = store.hours_since_last_ok(src.name)
+    return h is not None and (h < horas or should_skip(src, h))
 
 
 def default_batch_id(environ: Mapping[str, str] = os.environ) -> str:
@@ -142,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--fonte-de-teste", action="store_true",
                        help="só a fonte de teste, com 3 vagas fixas e sem rede (DOC-08 §2)")
     parser.add_argument("--pular-se-buscou-em", type=float, default=None, metavar="HORAS",
-                        help="não coleta se houve passagem ok nas últimas HORAS (horários de reserva, CQ-07-03)")
+                        help="só as fontes sem passagem ok nas últimas HORAS (horários de reserva, CQ-07-03)")
     args = parser.parse_args(argv)
 
     from collector.env import MissingDatabaseUrl
@@ -157,9 +163,6 @@ def main(argv: list[str] | None = None) -> int:
     except StoreError as exc:
         print(f"falha ao conectar no banco: {exc}", file=sys.stderr)
         return 1
-    if args.pular_se_buscou_em is not None and ja_buscou(store, args.pular_se_buscou_em):
-        log.info("já houve busca nas últimas %s horas: este horário de reserva não coleta", args.pular_se_buscou_em)
-        return 0
     batch_id = args.batch or default_batch_id()
     config = load_search_config()
     if args.fonte_de_teste:
@@ -168,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         from collector.sources import teste
 
         config = replace(config, sources={"teste": teste.SOURCE_CONFIG})
-    return run_all(config, store, FACTORIES, batch_id, args.fonte)
+    return run_all(config, store, FACTORIES, batch_id, args.fonte, args.pular_se_buscou_em)
 
 
 if __name__ == "__main__":

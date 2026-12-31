@@ -1,10 +1,10 @@
 # DOC-08 - Plano de entrega e aceite
 Projeto: buscador-vagas
-Versão: 1.1 (aprovada)
+Versão: 1.2 (aprovada)
 Data: 2026-11-28
 Papel: a ordem de entrega por dependência, o critério de saída de cada onda e a matriz cláusula, onda e teste.
 Consumidores: o Renan, que aceita cada onda; quem pega a próxima task.
-Histórico: v0.1 (2026-11-27, Renan): primeira versão, no lugar das 7 etapas do desenho inicial. v0.2 (2026-11-28, Renan): toda cláusula com task; critério de saída nas ondas 0 e 5; aceite citando cláusulas; fonte de teste da onda 1 definida; CQ-04-01 na onda 3. v0.3 (2026-11-28, Renan): cláusulas novas da revisão técnica 3 nas tasks e na matriz (CQ-05-08, 09; CQ-06-05; CQ-SP01-15; CQ-SP02-07; CQ-SP04-07; CQ-SP05-13). v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): onda 2 com Gupy e Jooble (AD-26); risco da EA-02 no lugar do da EA-01.
+Histórico: v0.1 (2026-11-27, Renan): primeira versão, no lugar das 7 etapas do desenho inicial. v0.2 (2026-11-28, Renan): toda cláusula com task; critério de saída nas ondas 0 e 5; aceite citando cláusulas; fonte de teste da onda 1 definida; CQ-04-01 na onda 3. v0.3 (2026-11-28, Renan): cláusulas novas da revisão técnica 3 nas tasks e na matriz (CQ-05-08, 09; CQ-06-05; CQ-SP01-15; CQ-SP02-07; CQ-SP04-07; CQ-SP05-13). v1.0 (2026-11-29, Renan): aprovada sem mudança de conteúdo. v1.1 (2026-11-29, na T2.4): onda 2 com Gupy e Jooble (AD-26); risco da EA-02 no lugar do da EA-01. v1.2 (2026-12-31, Renan): onda 5 antecipada (AD-34); CQ-07-06 na matriz.
 Aprovação: Renan, 2026-11-29 («documentação aprovada»).
 Deriva de: desenho inicial (`historico/desenho-inicial-2026-11-27.md`, §Plano de implementação); DOC-01; SP-01 a SP-05; revisão técnica 2, item 11.
 Regido por: `CEREBRO\metodos\PADRAO-ouro.md`; `CEREBRO\metodos\METODO-testes.md`.
@@ -79,7 +79,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 | CQ-05-07 | 5 | integração com o banco |
 | CQ-06-01, 05 | 1 | CI e unitário dos padrões |
 | CQ-06-02 a 04 | 3 | integração e conferência no painel |
-| CQ-07-01 a 05 | 1 | execução do workflow; CQ-07-03 também unitário |
+| CQ-07-01 a 06 | 1 (06 na onda 5) | execução do workflow; CQ-07-03 também unitário |
 | CQ-SP01-01 a 15 | 1 | unitário, sem rede e sem banco |
 | CQ-SP02-01 a 07 | 2 e 4 | unitário sobre exemplo gravado |
 | CQ-SP03-01 a 09 | 2 | unitário com as tabelas; CQ-SP03-01 em integração |
