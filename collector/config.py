@@ -32,11 +32,11 @@ class CollectConfig:
 
 @dataclass(frozen=True)
 class RetentionConfig:
-    days: int = 90                  # DOC-05 §4: dias sem a fonte mostrar a vaga (AD-34)
+    days: int = 15                  # DOC-05 §4: dias sem a fonte mostrar a vaga (AD-34)
     runs_days: int = 180
 
 
-MIN_RETENTION_DAYS = 30             # o maior período do site (SP-05 §4.1): a limpeza nunca o alcança
+MIN_RETENTION_DAYS = 7              # o período padrão do site (SP-05 §4.1): a limpeza nunca o alcança
 
 
 @dataclass(frozen=True)
@@ -109,7 +109,7 @@ def load_search_config(path: Path = CONFIG_DIR / "buscas.yaml") -> SearchConfig:
         retry_after_max_s=float(c.get("retry_after_max_s", 60)),
     )
     r = data.get("retencao") or {}
-    retention = RetentionConfig(int(r.get("dias", 90)), int(r.get("passagens_dias", 180)))
+    retention = RetentionConfig(int(r.get("dias", 15)), int(r.get("passagens_dias", 180)))
     if min(retention.days, retention.runs_days) < MIN_RETENTION_DAYS:
         raise ConfigError(f"buscas.yaml: retencao com menos de {MIN_RETENTION_DAYS} dias")
     return SearchConfig(terms=terms, sources=sources, collect=collect, retention=retention)

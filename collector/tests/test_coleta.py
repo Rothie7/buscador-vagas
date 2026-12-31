@@ -515,6 +515,6 @@ def test_cq_07_03_reserva_respeita_a_cada_dias():
 def test_ad_34_retencao_padrao_e_minimo(tmp_path):
     base = "areas: {A: [t]}\nfontes: {}\n"
     r = load_search_config(write(tmp_path, base)).retention
-    assert (r.days, r.runs_days) == (90, 180)
-    with pytest.raises(ConfigError):         # abaixo do maior período do site
-        load_search_config(write(tmp_path, base + "retencao: {dias: 29}\n"))
+    assert (r.days, r.runs_days) == (15, 180)
+    with pytest.raises(ConfigError):         # abaixo do período padrão do site
+        load_search_config(write(tmp_path, base + "retencao: {dias: 6}\n"))

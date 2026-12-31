@@ -231,15 +231,17 @@ Sabotagem: com o `revoke` comentado, o teste de CQ-05-04 DEVE ficar vermelho.
 
 ## 4. Retenção (AD-34)
 
-`python -m collector.retencao`, último passo da rodada; `--simular` conta e desfaz. Os prazos moram em `config/buscas.yaml` (`retencao`), e nenhum pode ficar abaixo de 30 dias, o maior período do site:
+`python -m collector.retencao`, último passo da rodada; `--simular` conta e desfaz. Os prazos moram em `config/buscas.yaml` (`retencao`), e nenhum pode ficar abaixo de 7 dias, o período padrão do site:
 
 | Dado | Regra |
 |---|---|
-| Vaga bruta | apagar quando `last_seen_at` passou de 90 dias (a fonte não mostra mais a vaga há 90 dias); a ligada a uma vaga só sai se todas as brutas daquela vaga passaram |
+| Vaga bruta | apagar quando `last_seen_at` passou de 15 dias (a rodada não vê a vaga há 15 dias); a ligada a uma vaga só sai se todas as brutas daquela vaga passaram |
 | Vaga | apagar quando não tiver mais nenhuma vaga bruta ligada |
 | `collector_runs` | apagar acima de 180 dias |
 
-- **CQ-05-07** A retenção NÃO DEVE apagar vaga cuja alguma vaga bruta ligada foi vista nos últimos 90 dias.
+- **CQ-05-07** A retenção NÃO DEVE apagar vaga cuja alguma vaga bruta ligada foi vista nos últimos 15 dias.
+
+Não vista não quer dizer encerrada: a coleta para nas vagas já conhecidas (SP-01 P5) e o LinkedIn só mostra a última semana, então uma vaga antiga ainda aberta também sai. Se a rodada a vir de novo, ela volta como nova no banco, com a data de publicação da fonte.
 
 ## 5. Migrações
 

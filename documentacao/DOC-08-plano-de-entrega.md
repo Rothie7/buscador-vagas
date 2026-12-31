@@ -60,7 +60,7 @@ CQ-01-05 (nada fora do escopo) é conferida na revisão de cada task pelo Renan,
 | 2 | Uma rodada real com Gupy e Jooble grava vagas em `jobs`, e `select count(*) from jobs where work_mode <> 'remoto' and state is distinct from 'RJ' and region <> 'Não identificada'` dá 0 | CQ-SP03-07, CQ-SP04-05 | execução |
 | 3 | A usuária, no celular dela, entra pelo link e acha vagas da Baixada e remotas de Marketing dos últimos 7 dias | CQ-SP05-03, 04, 08 | aceite humano: a usuária, uma sessão, o Renan observa |
 | 4 | Cada fonte nova com passagem `ok` em 3 rodadas seguidas | CQ-SP01-06 | execução |
-| 5 | Numa rodada de teste, uma vaga bruta com `last_seen_at` de 91 dias é apagada e uma de 89 dias fica | CQ-05-07 | execução |
+| 5 | Numa rodada de teste, uma vaga bruta com `last_seen_at` de 16 dias é apagada e uma de 14 dias fica | CQ-05-07 | execução |
 
 ## 5. Matriz cláusula, onda e teste
 

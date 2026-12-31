@@ -39,7 +39,7 @@ Toda lacuna vive aqui E no ponto exato do documento que ela afeta, com o mesmo i
 | EF-05 | AD-16 a AD-19 | aprovadas (Renan, 28/11) | DOC-04 |
 | EF-06 | Cota da Adzuna e fontes sem ordem por data | 1 página por termo; sem parar por conhecidas (Renan, 28/11) | AD-24 |
 | EF-07 | Cada fonte em job próprio (proposta técnica) | recusada: um job só, fontes em sequência, cada uma isolada (Renan, 28/11) | AD-21; SP-01 §4; DOC-07 §2 |
-| EF-14 | Retenção (era a EA-09) | vaga não vista há 90 dias e passagem com mais de 180 saem (Renan, 31/12) | AD-34; DOC-05 §4 |
+| EF-14 | Retenção (era a EA-09) | vaga não vista há 15 dias e passagem com mais de 180 saem (Renan, 31/12) | AD-34; DOC-05 §4 |
 | EF-13 | SMTP próprio para o link mágico da usuária (era a EA-03) | a usuária entrou na equipe do projeto no Supabase, e o e-mail padrão passa a entregar para ela (Renan, 30/11; AD-28); o Gmail com senha de app fica como saída se o limite de 2 por hora incomodar | DOC-06 §3 |
 | EF-12 | Como coletar a Sólides (era a EA-14; o MCP do desenho) | pelo portal público `vagas.solides.com.br/vagas/{termo}/RJ`, que traz a lista na página (equipe técnica, 29/11) | SP-02 §3 e §4.1 |
 | EF-11 | Vaga de banco de talentos entra na lista? (era a EA-15) | não: «banco de talentos fora» (Renan, 29/11) | descarte `banco_de_talentos` (SP-03 §5; DOC-05 §2.2) |

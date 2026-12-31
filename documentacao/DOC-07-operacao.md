@@ -49,8 +49,8 @@ Um banco só; não há homologação (projeto pessoal, sem dado de terceiro alé
 | `coleta.parar_apos_conhecidas` | 20 | SP-01 P5 |
 | `coleta.timeout_s` | 30 | SP-01 H2 |
 | `coleta.retry_after_max_s` | 60 | SP-01 H4 |
-| `retencao.dias` | 90 (mínimo 30) | DOC-05 §4 |
-| `retencao.passagens_dias` | 180 (mínimo 30) | DOC-05 §4 |
+| `retencao.dias` | 15 (mínimo 7) | DOC-05 §4 |
+| `retencao.passagens_dias` | 180 (mínimo 7) | DOC-05 §4 |
 
 Mudar um arquivo de `config/` vale, na rodada seguinte, para as vagas brutas pendentes (SP-03 §2); para todas, rodar `python -m collector.reprocess`.
 

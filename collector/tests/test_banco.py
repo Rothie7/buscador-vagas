@@ -244,7 +244,7 @@ def test_sp04_passo_normalizar_no_postgres(conn):
 
 
 def test_cq_05_07_retencao(conn):
-    """Aceite da onda 5 (DOC-08 §4): 91 dias sai, 89 fica; e a vaga com uma bruta recente fica inteira."""
+    """Aceite da onda 5 (DOC-08 §4): 16 dias sai, 14 fica; e a vaga com uma bruta recente fica inteira."""
     from collector.config import RetentionConfig
     from collector.retencao import clean
 
@@ -262,12 +262,12 @@ def test_cq_05_07_retencao(conn):
             brutas.append(rid)
         return jid, brutas
 
-    velha, nova, mista = vaga(91), vaga(89), vaga(91, 1)
-    solta_velha, solta_nova = vaga(91, ligada=False), vaga(89, ligada=False)
+    velha, nova, mista = vaga(16), vaga(14), vaga(16, 1)
+    solta_velha, solta_nova = vaga(16, ligada=False), vaga(14, ligada=False)
     runs = [conn.execute("insert into collector_runs (batch_id, source, started_at, finished_at, status) values "
                          "('b', 'teste', clock_timestamp() - make_interval(days => %s), clock_timestamp(), 'ok') "
                          "returning id", (d,)).fetchone()[0] for d in (181, 179)]
-    clean(conn, RetentionConfig(90, 180))
+    clean(conn, RetentionConfig(15, 180))
 
     def existem(tabela, ids):
         return {r[0] for r in conn.execute(f"select id from {tabela} where id = any(%s)", (ids,))}

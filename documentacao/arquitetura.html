@@ -139,11 +139,11 @@ html { scroll-behavior: smooth; }
 
 <main>
 <header class="top">
-  <span class="eyebrow">Documento central de arquitetura · versão 14</span>
+  <span class="eyebrow">Documento central de arquitetura · versão 15</span>
   <h1>Buscador de Vagas</h1>
   <p class="lede">Uma vez por dia, junta vagas de emprego de vários sites e as mostra num site privado, filtráveis por região do estado do Rio, área, modalidade, período e contrato. Quem usa divulga vagas: escolhe de 30 a 40 por dia e passa cada uma a uma IA que escreve o texto. O buscador em si é determinístico, sem IA, em infraestrutura gratuita.</p>
   <div class="meta-row">
-    <span>Atualizado em <b>01/12/2026</b></span>
+    <span>Atualizado em <b>31/12/2026</b></span>
     <span>Repositório <b class="mono">github.com/Rothie7/buscador-vagas</b> (público)</span>
     <span>Hub no Obsidian <b class="mono">CEREBRO\projetos\buscador-vagas.md</b></span>
   </div>
@@ -155,7 +155,7 @@ html { scroll-behavior: smooth; }
   <div class="parada">
     <div>
       <h3>Ponto de parada</h3>
-      <p>Site no ar com quatro fontes (Gupy, InfoJobs, Sólides, LinkedIn), login por e-mail e senha (AD-29) e cor laranja. Em 01/12: o Supabase passa a disparar a coleta às 06:17 (AD-30); o filtro de remoto do LinkedIn não vale e saiu (AD-31); a rodada abre a página das vagas do LinkedIn e do InfoJobs para ler a descrição e a modalidade (AD-32).</p>
+      <p>Site no ar e em uso pela Milena. Coleta diária às 06:17; Gupy, InfoJobs e Sólides estáveis. Em 31/12 entrou a limpeza automática (AD-34) e a nova tentativa das fontes que falharam no dia (AD-33). O LinkedIn ainda recusa pedidos em parte dos dias: a primeira tentativa de reserva, em 31/12, também foi recusada.</p>
     </div>
     <div>
       <h3>Depende do Renan</h3>
@@ -168,22 +168,29 @@ html { scroll-behavior: smooth; }
     </div>
     <div>
       <h3>Próximo passo</h3>
-      <p>Aceite da onda 3: a Milena entra pelo celular em buscador-vagas-pi.vercel.app e acha vagas da área dela. Depois: acelerar a classificação e decidir o gatilho da busca (EA-16).</p>
+      <p>Acompanhar nos próximos dias se as reservas recuperam o LinkedIn. Se não, rodar essa fonte na máquina local. Depois: regiões do RJ (EA-04) e gatilho da busca (EA-16).</p>
     </div>
   </div>
   <div class="etapas" role="list">
     <div class="etapa" role="listitem"><span class="n">0</span><span class="t">Documentação e specs aprovadas</span><span class="pill ok">v1.0 · aprovada em 29/11</span><span class="d">14 documentos no padrão ouro do Lavra, com cláusulas, exemplos normativos e pendências. Revisados duas vezes pela revisão técnica e corrigidos.</span></div>
     <div class="etapa" role="listitem"><span class="n">1</span><span class="t">A rodada roda contra o Supabase real e grava a saúde</span><span class="pill ok">aceita em 29/11</span><span class="d">Rodada manual no GitHub Actions com a fonte de teste: passagem ok, 3 vagas novas no Supabase.</span></div>
     <div class="etapa" role="listitem"><span class="n">2</span><span class="t">Gupy e Jooble gravam vagas normalizadas e deduplicadas</span><span class="pill ok">aceita em 29/11</span><span class="d">Só com a Gupy: 116 vagas lidas, 103 na lista, 13 de banco de talentos descartadas, nenhuma presencial de fora do RJ.</span></div>
-    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill wait">no ar, falta o aceite</span><span class="d">Marco: a usuária entra no celular e acha vagas da região e da área dela.</span></div>
+    <div class="etapa" role="listitem"><span class="n">3</span><span class="t">Site: link mágico, lista com filtros, saúde</span><span class="pill ok">em uso (31/12)</span><span class="d">O Renan confirmou em 31/12 que a usuária já consegue usar o buscador. O filtro de região espera a EA-04.</span></div>
     <div class="etapa" role="listitem"><span class="n">4</span><span class="t">Demais fontes: Jooble, Indeed, Catho, InfoJobs, Sólides, LinkedIn</span><span class="pill todo">a fazer</span><span class="d">LinkedIn por último.</span></div>
-    <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill todo">a fazer</span><span class="d">Depende da regra de retenção (EA-09).</span></div>
+    <div class="etapa" role="listitem"><span class="n">5</span><span class="t">Retenção automática e ajustes de operação</span><span class="pill ok">no ar em 31/12</span><span class="d">Vaga que a rodada não vê há 15 dias sai do banco, no fim de cada rodada (AD-34).</span></div>
   </div>
 </section>
 
 <!-- ============ O QUE MUDOU ============ -->
 <section id="mudou">
   <h2>O que mudou</h2>
+  <h3>Versão 15 (31/12): limpeza automática e nova tentativa do LinkedIn</h3>
+  <div class="mudou">
+    <ul class="lista">
+      <li>A rodada termina com uma limpeza: vaga não vista há 15 dias sai do banco (AD-34). A primeira tirou 7.259 de 12.906 vagas; ficaram 5.647. Nenhuma das que saíram tinha sido publicada nos últimos 7 dias.</li>
+      <li>Desde 02/12, o LinkedIn recusou 15 das 30 rodadas das 06:17, quase sempre no primeiro pedido. Antes, os horários de reserva não faziam nada se outra fonte tivesse dado certo; agora repetem só a fonte que falhou, horas depois (AD-33).</li>
+    </ul>
+  </div>
   <h3>Versão 14 (01/12): disparo pelo banco e a modalidade certa</h3>
   <div class="mudou">
     <ul class="lista">
@@ -322,7 +329,6 @@ html { scroll-behavior: smooth; }
         <tr><td class="num">EA-06</td><td>Lista de contratos</td><td>Renan</td><td>CLT, PJ, estágio, aprendiz, temporário, autônomo, cooperado</td></tr>
         <tr><td class="num">EA-07</td><td>Checagem de links fica para depois?</td><td>Renan</td><td>Adiada</td></tr>
         <tr><td class="num">EA-08</td><td>Horário da rodada</td><td>Renan</td><td>06:17</td></tr>
-        <tr><td class="num">EA-09</td><td>Retenção</td><td>Renan</td><td>Nada se apaga</td></tr>
         <tr><td class="num">EA-10</td><td>Vaga não remota da busca no RJ sem cidade reconhecida</td><td>Renan</td><td>Entra como «Não identificada»</td></tr>
         <tr><td class="num">EA-11, 13, 14</td><td>Pausa do Supabase; JobSpy; Sólides</td><td>equipe técnica</td><td>Conferir na onda em que entram</td></tr>
       </tbody>
@@ -731,7 +737,7 @@ sequenceDiagram
       <thead><tr><th>Workflow</th><th>Quando</th><th>O que faz</th><th>Situação</th></tr></thead>
       <tbody>
         <tr><td><code>testes</code></td><td>A cada push</td><td>pytest e busca de segredos no repositório público</td><td><span class="pill ok">pronto</span></td></tr>
-        <tr><td><code>coletar</code></td><td>06:17, disparado pelo Supabase (AD-30); reservas do GitHub às 06:17, 07:17 e 10:17; e à mão</td><td>Um job: as fontes em sequência, a classificação, as descrições e a classificação de novo, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
+        <tr><td><code>coletar</code></td><td>06:17, disparado pelo Supabase (AD-30); reservas do GitHub às 06:17, 07:17 e 10:17, só para a fonte que falta no dia (AD-33); e à mão</td><td>Um job: as fontes em sequência, a classificação, as descrições e a classificação de novo, mesmo se alguma fonte falhar</td><td><span class="pill ok">aceito em 29/11</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -741,7 +747,7 @@ sequenceDiagram
       <tbody>
         <tr><td>GitHub desliga o cron</td><td>Em repositório público, após 60 dias sem atividade</td><td>Faixa vermelha na saúde; reativar em Actions</td></tr>
         <tr><td>Supabase pausa o projeto</td><td>Projeto gratuito pausa após 1 semana sem atividade</td><td>A rodada diária grava no banco; observar (EA-11)</td></tr>
-        <tr><td>Banco cheio</td><td>500 MB no plano gratuito</td><td>Tamanho na saúde; retenção (EA-09)</td></tr>
+        <tr><td>Banco cheio</td><td>500 MB no plano gratuito</td><td>Tamanho na saúde; limpeza de 15 dias (AD-34)</td></tr>
       </tbody>
     </table>
   </div>
@@ -807,6 +813,8 @@ sequenceDiagram
         <tr><td class="num">30</td><td>O Supabase dispara a coleta às 06:17; o GitHub fica de reserva</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">31</td><td>O filtro de remoto do LinkedIn não vale; LinkedIn só no RJ</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
         <tr><td class="num">32</td><td>Descrição pela página da vaga no LinkedIn e no InfoJobs</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">33</td><td>A reserva repete só a fonte que falhou no dia</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
+        <tr><td class="num">34</td><td>Limpeza das vagas não vistas há 15 dias</td><td>Renan</td><td><span class="pill ok">decidida</span></td></tr>
       </tbody>
     </table>
   </div>
